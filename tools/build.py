@@ -75,9 +75,21 @@ def head(title, desc, canonical, extra=""):
 <link rel="canonical" href="{canonical}">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
-<meta property="og:image" content="images/web/hero.jpg">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{canonical}">
+<meta property="og:site_name" content="Paša Berber">
+<meta property="og:locale" content="sr_RS">
+<meta property="og:image" content="{SITE}images/web/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Paša Berber logo, zlatna kruna i slovo P na crnoj pozadini">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{title}">
+<meta name="twitter:description" content="{desc}">
+<meta name="twitter:image" content="{SITE}images/web/og-image.jpg">
 <meta name="theme-color" content="#0a0a0a">
 <link rel="icon" type="image/png" href="images/web/favicon.png">
+<link rel="apple-touch-icon" href="images/web/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inspiration&family=Inter:wght@400;500;600&family=Staatliches&display=swap&subset=latin-ext" rel="stylesheet">
@@ -86,7 +98,7 @@ def head(title, desc, canonical, extra=""):
 </head>
 '''
 
-SITE = "https://www.pashaberber.rs/"   # TBC: final domain
+SITE = "https://pasha-barber.vercel.app/"   # live Vercel URL; change here when the own domain is connected
 
 NAV_ITEMS = [("Početna", "index.html#top", "top"), ("Usluge", "index.html#usluge", "usluge"), ("Cenovnik", "index.html#cenovnik", "cenovnik"),
              ("VIP ritual", "index.html#vip", "vip"), ("Galerija", "index.html#galerija", "galerija"), ("O nama", "index.html#o-nama", "o-nama"),
