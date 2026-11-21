@@ -548,6 +548,31 @@ const ENDPOINT = '';
     });
   });
 
+  /* ---------- Blog: topic filter, contents highlight, copy link ---------- */
+  const bgrid = document.querySelector('[data-bgrid]');
+  if (bgrid) {
+    const chips = [...document.querySelectorAll('.chip[data-filter]')];
+    chips.forEach((c) => c.addEventListener('click', () => {
+      chips.forEach((x) => x.classList.toggle('is-active', x === c));
+      const f = c.dataset.filter;
+      bgrid.querySelectorAll('.bcard').forEach((card) => { card.hidden = f !== 'all' && card.dataset.topic !== f; });
+      if (lenis) setTimeout(() => lenis.resize(), 50);
+    }));
+  }
+  const tocLinks = [...document.querySelectorAll('[data-toc]')];
+  if (tocLinks.length && 'IntersectionObserver' in window) {
+    const tio = new IntersectionObserver((entries) => {
+      entries.forEach((en) => { if (en.isIntersecting) tocLinks.forEach((l) => l.classList.toggle('is-active', l.dataset.toc === en.target.id)); });
+    }, { rootMargin: '-30% 0px -60% 0px' });
+    tocLinks.forEach((l) => { const h = document.getElementById(l.dataset.toc); if (h) tio.observe(h); });
+  }
+  document.querySelectorAll('[data-copy]').forEach((btn) => btn.addEventListener('click', async () => {
+    const label = btn.querySelector('[data-copy-label]');
+    try { await navigator.clipboard.writeText(btn.dataset.copy); label.textContent = 'Link je kopiran'; }
+    catch (e) { label.textContent = btn.dataset.copy; }
+    setTimeout(() => { label.textContent = 'Kopiraj link'; }, 2200);
+  }));
+
   /* ---------- Custom cursor (clipstercuts.webflow.io) ---------- */
   const fineQuery = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 992px)');
   if (fineQuery.matches) {
@@ -558,7 +583,7 @@ const ENDPOINT = '';
     document.body.appendChild(cur);
     doc.classList.add('has-ccursor');
     const item = cur.firstElementChild;
-    const LINKS = 'a, button, [role="button"], label, .choice, .mrow, .price, .svc, .pkg, .crew, .marquee__item, .acc__btn, .qa__btn, .slides__dot, input[type="submit"]';
+    const LINKS = 'a, button, [role="button"], label, .choice, .mrow, .price, .svc, .pkg, .crew, .marquee__item, .acc__btn, .qa__btn, .slides__dot, .bcard, .chip, .toc__link, input[type="submit"]';
     const K = reduceMotion ? 1 : 0.22; // follow smoothing
     let tx = -100; let ty = -100; let cx = tx; let cy = ty; let running = false; let seen = false;
     const loop = () => {

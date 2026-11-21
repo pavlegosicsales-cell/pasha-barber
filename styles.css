@@ -1343,6 +1343,79 @@ html.is-loading, html.is-loading body { overflow: hidden; }
 }
 
 /* ==========================================================================
+   BLOG (inspo barbershop.framer.website /blog and /blog/<post>)
+   ========================================================================== */
+.blog__wrap { display: flex; flex-direction: column; gap: 26px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 14px 7px;
+  border: 1px solid var(--ink-line); background: #fff; color: var(--ink);
+  font-family: var(--f-display); font-size: 15px; letter-spacing: 0.05em; text-transform: uppercase;
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+.chip span { font-family: var(--f-body); font-size: 11px; font-weight: 600; color: rgba(10, 10, 10, 0.5); transition: color 0.3s ease; }
+.chip:hover { border-color: var(--ink); }
+.chip.is-active { background: var(--ink); border-color: var(--ink); color: var(--light); }
+.chip.is-active span { color: var(--gold); }
+.bgrid { display: grid; grid-template-columns: 1fr; gap: 40px 24px; }
+.bcard { display: flex; flex-direction: column; gap: 12px; color: var(--ink); }
+.bcard[hidden] { display: none; }
+.bcard__media { aspect-ratio: 4 / 3; overflow: hidden; background: var(--bg); }
+.bcard__media img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.9s var(--ease-out); }
+.bcard__meta { display: flex; align-items: center; gap: 10px; font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(10, 10, 10, 0.6); }
+.bcard__meta span:first-child { color: var(--gold-deep); }
+.bcard__meta span + span { padding-left: 10px; border-left: 1px solid var(--ink-line); }
+.bcard__title { font-family: var(--f-display); font-weight: 400; font-size: 24px; line-height: 1.1; text-transform: uppercase; text-wrap: balance; transition: color 0.3s ease; }
+@media (hover: hover) {
+  .bcard:hover .bcard__media img { transform: scale(1.06); }
+  .bcard:hover .bcard__title { color: var(--gold-deep); }
+}
+@media (min-width: 700px) { .bgrid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1100px) { .bgrid { grid-template-columns: repeat(3, 1fr); } .bcard__title { font-size: 26px; } }
+
+/* ---------- Post ---------- */
+.post { background: var(--light); color: var(--ink); padding: calc(var(--nav-h) + 50px) var(--pad-x) 60px; }
+.post__head { display: flex; flex-direction: column; align-items: center; gap: 20px; max-width: 980px; margin: 0 auto 36px; text-align: center; }
+.post__back { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; font-family: var(--f-display); font-size: 15px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink); transition: color 0.3s ease; }
+.post__back .post__back-ico { font-size: 16px; color: var(--gold-deep); transform: scaleX(-1); transition: transform 0.45s var(--ease-out); }
+.post__back:hover { color: var(--gold-deep); }
+.post__back:hover .post__back-ico { transform: scaleX(-1) translateX(4px); }
+.post__title { font-family: var(--f-display); font-weight: 400; font-size: clamp(40px, 5.6vw, 76px); line-height: 0.95; text-transform: uppercase; text-wrap: balance; }
+.post__meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; list-style: none; }
+.post__meta li { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px 6px; border: 1px solid var(--ink-line); background: #fff; font-family: var(--f-display); font-size: 15px; letter-spacing: 0.04em; text-transform: uppercase; }
+.post__meta li span { font-family: var(--f-body); font-size: 10px; font-weight: 600; letter-spacing: 0.2em; color: var(--gold-deep); }
+.post__hero { max-width: var(--max); margin: 0 auto; aspect-ratio: 16 / 9; max-height: 74vh; overflow: hidden; background: var(--bg); }
+.post__hero img { width: 100%; height: 100%; object-fit: cover; }
+.post__grid { display: grid; grid-template-columns: 1fr; gap: 40px; max-width: 1180px; margin: 50px auto 0; }
+.post__side { order: 2; display: flex; flex-direction: column; gap: 22px; }
+.toc { display: none; }
+.toc__title { margin-bottom: 10px; font-size: 11px; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold-deep); }
+.share__row { display: flex; flex-wrap: wrap; gap: 8px; }
+.share__btn, .share__copy { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 8px 12px 7px; border: 1px solid var(--ink-line); background: #fff; font-family: var(--f-display); font-size: 15px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink); transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease; }
+.share__copy { width: 100%; margin-top: 8px; }
+.share__btn:hover, .share__copy:hover { background: var(--ink); color: var(--light); border-color: var(--ink); }
+.post__body { display: flex; flex-direction: column; gap: 16px; max-width: 720px; font-size: 17px; line-height: 1.7; color: rgba(10, 10, 10, 0.82); }
+.post__intro { font-size: 20px; line-height: 1.6; color: var(--ink); font-weight: 500; }
+.post__h { margin-top: 22px; font-family: var(--f-display); font-weight: 400; font-size: clamp(30px, 3.2vw, 42px); line-height: 1; text-transform: uppercase; color: var(--ink); scroll-margin-top: calc(var(--nav-h) + 24px); }
+.post__cta { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-top: 30px; padding: 30px 24px; background: var(--bg-2); color: var(--light); }
+.post__cta p:not(.tag):not(.h3) { font-size: 15px; color: rgba(246, 242, 234, 0.75); }
+.post__cta .btn { margin-top: 6px; }
+@media (min-width: 1000px) {
+  .post { padding-top: calc(var(--nav-h) + 70px); }
+  .post__grid { grid-template-columns: 250px 1fr; gap: 70px; }
+  .post__side { order: 0; position: sticky; top: calc(var(--nav-h) + 30px); align-self: start; }
+  .toc { display: flex; flex-direction: column; padding: 18px 16px 12px; border: 1px solid var(--ink-line); background: #fff; }
+  .toc__link { display: flex; gap: 10px; padding: 9px 0 8px 12px; border-left: 2px solid transparent; font-family: var(--f-display); font-size: 15px; line-height: 1.15; letter-spacing: 0.03em; text-transform: uppercase; color: rgba(10, 10, 10, 0.55); transition: color 0.3s ease, border-color 0.3s ease; }
+  .toc__link span { font-family: var(--f-body); font-size: 11px; font-weight: 600; color: var(--gold-deep); }
+  .toc__link:hover { color: var(--ink); }
+  .toc__link.is-active { color: var(--ink); border-left-color: var(--gold-deep); }
+  .post__cta { padding: 40px; }
+}
+.more .wrap { display: flex; flex-direction: column; gap: 36px; }
+.more { border-top: 1px solid var(--ink-line); }
+.more__head { display: flex; flex-direction: column; gap: 10px; }
+
+/* ==========================================================================
    CUSTOM CURSOR (from clipstercuts.webflow.io): 10px dot that inverts what is
    under it (mix-blend difference); over links the dot shrinks to 5px and a 1px
    ring opens to 48px (450ms ease). Desktop with a fine pointer only (>=992px).

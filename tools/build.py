@@ -102,7 +102,7 @@ def head(title, desc, canonical, extra=""):
 SITE = "https://pasha-barber.vercel.app/"   # live Vercel URL; change here when the own domain is connected
 
 NAV_ITEMS = [("Početna", "index.html#top", "top"), ("Usluge", "usluge.html", "usluge"), ("Cenovnik", "usluge.html#cenovnik", "cenovnik"),
-             ("O nama", "o-nama.html", "o-nama"), ("Rezervacije", "rezervacije.html", "rezervacije"), ("Kontakt", "kontakt.html", "kontakt")]
+             ("O nama", "o-nama.html", "o-nama"), ("Blog", "blog.html", "blog"), ("Rezervacije", "rezervacije.html", "rezervacije"), ("Kontakt", "kontakt.html", "kontakt")]
 
 KM_SHAPES = """<div class="kmenu__shapes" aria-hidden="true">
   <svg class="kshape kshape-1" viewBox="0 0 400 400" fill="none"><circle class="kshape__el" cx="80" cy="120" r="40" fill="rgba(255,203,33,0.16)"/><circle class="kshape__el" cx="300" cy="80" r="60" fill="rgba(255,203,33,0.10)"/><circle class="kshape__el" cx="200" cy="300" r="80" fill="rgba(246,242,234,0.06)"/><circle class="kshape__el" cx="350" cy="280" r="30" fill="rgba(255,203,33,0.16)"/></svg>
@@ -160,7 +160,7 @@ def footer():
     <div class="footer__cols">
       <div class="fcol">
         <h3 class="h4">Brzi linkovi</h3>
-        <a href="index.html#top">Početna</a><a href="usluge.html">Usluge i cene</a><a href="o-nama.html">O nama</a><a href="rezervacije.html">Rezervacije</a><a href="kontakt.html">Kontakt</a>
+        <a href="index.html#top">Početna</a><a href="usluge.html">Usluge i cene</a><a href="o-nama.html">O nama</a><a href="blog.html">Blog</a><a href="rezervacije.html">Rezervacije</a><a href="kontakt.html">Kontakt</a>
       </div>
       <div class="fcol">
         <h3 class="h4">Usluge</h3>
@@ -709,6 +709,6 @@ def build_privacy():
 {SCRIPTS}'''
     open(os.path.join(OUT, "privacy.html"), "w", encoding="utf-8").write(add_srcset(html, os.path.join(OUT, "images", "web")))
 
-import pages as _pages
-build_index(); build_privacy(); _pages.build_pages(_sys.modules[__name__])
+import pages as _pages, blog as _blog
+build_index(); build_privacy(); _pages.build_pages(_sys.modules[__name__]); _blog.build_blog(_sys.modules[__name__])
 print("built")
