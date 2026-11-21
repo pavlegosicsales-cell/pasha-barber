@@ -102,7 +102,8 @@ const ENDPOINT = '';
   // Scroll spy (index only)
   const spyLinks = document.querySelectorAll('.nav__links [data-spy]');
   const spyTargets = [...spyLinks].map((l) => (l.dataset.spy === 'top' ? document.querySelector('.hero') : document.getElementById(l.dataset.spy))).filter(Boolean);
-  if (spyTargets.length > 1 && 'IntersectionObserver' in window) {
+  const onHome = !!document.querySelector('.hero');
+  if (onHome && spyTargets.length > 1 && 'IntersectionObserver' in window) {
     const spy = new IntersectionObserver((entries) => {
       entries.forEach((en) => {
         if (!en.isIntersecting) return;
@@ -327,6 +328,32 @@ const ENDPOINT = '';
     if (lenis) lenis.on('scroll', onSwScroll);
     window.addEventListener('scroll', onSwScroll, { passive: true });
     window.addEventListener('resize', onSwScroll);
+  }
+
+  /* ---------- Usluge: sticky category nav follows the scroll ---------- */
+  const menuCats = [...document.querySelectorAll('[data-menu-cat]')];
+  if (menuCats.length && 'IntersectionObserver' in window) {
+    const menuLinks = [...document.querySelectorAll('[data-menu-link]')];
+    const mio = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        menuLinks.forEach((l) => l.classList.toggle('is-active', l.dataset.menuLink === en.target.id));
+      });
+    }, { rootMargin: '-40% 0px -55% 0px' });
+    menuCats.forEach((c) => mio.observe(c));
+  }
+
+  /* ---------- In-view videos (sub-pages): play only while on screen ---------- */
+  const inviewVids = [...document.querySelectorAll('video[data-inview]')];
+  if (inviewVids.length && !reduceMotion && 'IntersectionObserver' in window) {
+    const vio = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        const v = en.target;
+        if (en.isIntersecting) { v.preload = 'auto'; const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); }
+        else v.pause();
+      });
+    }, { rootMargin: '120px 0px' });
+    inviewVids.forEach((v) => vio.observe(v));
   }
 
   /* ---------- Stats count-up ---------- */

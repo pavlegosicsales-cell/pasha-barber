@@ -1,0 +1,6 @@
+{
+  "redirects": [
+    { "source": "/contact.html", "destination": "/rezervacije.html", "permanent": true },
+    { "source": "/contact", "destination": "/rezervacije.html", "permanent": true }
+  ]
+}

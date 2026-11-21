@@ -7,8 +7,9 @@ import os, re
 PHONE_SIZES = {  # context class -> phone slot width
     "sw__img": "95vw", "slide__img": "215vw", "acc__media": "120vw",
     "marquee__item": "92vw", "svc__": "136vw", "tick__img": "100vw",
+    "cat__media": "100vw", "vipx__media": "100vw", "letter__media": "100vw", "cta-band__bg": "100vw",
 }
-SKIP = ("about__img", "hero__bg")  # tall cover crops: need the full 2000px anyway
+SKIP = ("about__img", "hero__bg", "page-hero__bg")  # tall cover crops: need the full 2000px anyway
 
 def add_srcset(html, web_dir):
     def repl(m):
@@ -25,7 +26,11 @@ def add_srcset(html, web_dir):
             return tag
         phone = next((v for k, v in PHONE_SIZES.items() if k in ctx_cls), "100vw")
         cands = ", ".join(f"images/web/{name}-{w}.jpg {w}w" for w in widths)
-        full_w = 2000 if name != "fade-cut" else 1080
+        try:
+            from PIL import Image
+            full_w = Image.open(os.path.join(web_dir, f"{name}.jpg")).width
+        except Exception:
+            full_w = 2000
         srcset = f'srcset="{cands}, images/web/{name}.jpg {full_w}w" sizes="(max-width: 809px) {phone}, 100vw"'
         return tag.replace("<img ", f"<img {srcset} ", 1)
     return re.sub(r'<img [^>]*src="images/web/([a-z0-9-]+)\.jpg"[^>]*>', repl, html)

@@ -36,6 +36,7 @@ ICONS = {
  "mail": '<path opacity="0.2" d="M224,56l-96,88L32,56Z"/><path d="M224,48H32a8,8,0,0,0-8,8V192a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A8,8,0,0,0,224,48Zm-96,85.15L52.57,64H203.43ZM98.71,128,40,181.81V74.19Zm11.84,10.85,12,11.05a8,8,0,0,0,10.82,0l12-11.05,58,53.15H52.57ZM157.29,128,216,74.18V181.82Z"/>',
  "instagram": '<path d="M176,24H80A56.06,56.06,0,0,0,24,80v96a56.06,56.06,0,0,0,56,56h96a56.06,56.06,0,0,0,56-56V80A56.06,56.06,0,0,0,176,24ZM128,176a48,48,0,1,1,48-48A48.05,48.05,0,0,1,128,176Zm60-96a12,12,0,1,1,12-12A12,12,0,0,1,188,80Zm-28,48a32,32,0,1,1-32-32A32,32,0,0,1,160,128Z"/>',
  "tiktok": '<path d="M232,80v40a8,8,0,0,1-8,8,103.25,103.25,0,0,1-48-11.71V156a76,76,0,0,1-152,0c0-36.9,26.91-69.52,62.6-75.88A8,8,0,0,1,96,88v42.69a8,8,0,0,1-4.57,7.23A20,20,0,1,0,120,156V24a8,8,0,0,1,8-8h40a8,8,0,0,1,8,8,48.05,48.05,0,0,0,48,48A8,8,0,0,1,232,80Z"/>',
+ "money": '<path d="M128,88a40,40,0,1,0,40,40A40,40,0,0,0,128,88Zm0,64a24,24,0,1,1,24-24A24,24,0,0,1,128,152ZM240,56H16a8,8,0,0,0-8,8V192a8,8,0,0,0,8,8H240a8,8,0,0,0,8-8V64A8,8,0,0,0,240,56ZM193.65,184H62.35A56.78,56.78,0,0,0,24,145.65v-35.3A56.78,56.78,0,0,0,62.35,72h131.3A56.78,56.78,0,0,0,232,110.35v35.3A56.78,56.78,0,0,0,193.65,184ZM232,93.37A40.81,40.81,0,0,1,210.63,72H232ZM45.37,72A40.81,40.81,0,0,1,24,93.37V72ZM24,162.63A40.81,40.81,0,0,1,45.37,184H24ZM210.63,184A40.81,40.81,0,0,1,232,162.63V184Z"/>',
  # Phosphor check (bold) for the wizard success state
  "check": '<path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"/>',
  # Phosphor circle-notch (bold) for the loading state
@@ -100,9 +101,8 @@ def head(title, desc, canonical, extra=""):
 
 SITE = "https://pasha-barber.vercel.app/"   # live Vercel URL; change here when the own domain is connected
 
-NAV_ITEMS = [("Početna", "index.html#top", "top"), ("Usluge", "index.html#usluge", "usluge"), ("Cenovnik", "index.html#cenovnik", "cenovnik"),
-             ("VIP ritual", "index.html#vip", "vip"), ("Galerija", "index.html#galerija", "galerija"), ("O nama", "index.html#o-nama", "o-nama"),
-             ("Kontakt", "contact.html", "kontakt")]
+NAV_ITEMS = [("Početna", "index.html#top", "top"), ("Usluge", "usluge.html", "usluge"), ("Cenovnik", "usluge.html#cenovnik", "cenovnik"),
+             ("O nama", "o-nama.html", "o-nama"), ("Rezervacije", "rezervacije.html", "rezervacije"), ("Kontakt", "kontakt.html", "kontakt")]
 
 KM_SHAPES = """<div class="kmenu__shapes" aria-hidden="true">
   <svg class="kshape kshape-1" viewBox="0 0 400 400" fill="none"><circle class="kshape__el" cx="80" cy="120" r="40" fill="rgba(255,203,33,0.16)"/><circle class="kshape__el" cx="300" cy="80" r="60" fill="rgba(255,203,33,0.10)"/><circle class="kshape__el" cx="200" cy="300" r="80" fill="rgba(246,242,234,0.06)"/><circle class="kshape__el" cx="350" cy="280" r="30" fill="rgba(255,203,33,0.16)"/></svg>
@@ -138,7 +138,7 @@ def nav(active):
       <div class="kmenu__content">
         <ul class="kmenu__list">{mlinks}</ul>
         <div class="kmenu__foot">
-          <a class="btn kmenu__fade" style="--f:0" href="contact.html">Zakaži termin{ic("dcaret")}</a>
+          <a class="btn kmenu__fade" style="--f:0" href="rezervacije.html">Zakaži termin{ic("dcaret")}</a>
           <a class="kmenu__meta kmenu__fade" style="--f:1" href="tel:{PHONE_TEL}">{PHONE_TXT}</a>
           <p class="kmenu__meta kmenu__fade" style="--f:2">Vojvode Stepe 232, Voždovac</p>
           <p class="kmenu__social kmenu__fade" style="--f:3"><a href="{IG}" target="_blank" rel="noopener">Instagram</a><a href="{TT}" target="_blank" rel="noopener">TikTok</a></p>
@@ -160,11 +160,11 @@ def footer():
     <div class="footer__cols">
       <div class="fcol">
         <h3 class="h4">Brzi linkovi</h3>
-        <a href="index.html#top">Početna</a><a href="index.html#usluge">Usluge</a><a href="index.html#cenovnik">Cenovnik</a><a href="index.html#galerija">Galerija</a><a href="index.html#o-nama">O nama</a><a href="contact.html">Kontakt</a>
+        <a href="index.html#top">Početna</a><a href="usluge.html">Usluge i cene</a><a href="o-nama.html">O nama</a><a href="rezervacije.html">Rezervacije</a><a href="kontakt.html">Kontakt</a>
       </div>
       <div class="fcol">
         <h3 class="h4">Usluge</h3>
-        <a href="index.html#cenovnik">Šišanje i stilizovanje</a><a href="index.html#cenovnik">Brada i brijanje</a><a href="index.html#cenovnik">Tretmani lica</a><a href="index.html#vip">VIP Pasha ritual</a>
+        <a href="usluge.html#kosa">Šišanje i stilizovanje</a><a href="usluge.html#brada">Brada i brijanje</a><a href="usluge.html#lice">Tretmani lica</a><a href="usluge.html#vip-ritual">VIP Pasha spa ritual</a>
       </div>
       <div class="fcol">
         <h3 class="h4">Pravno</h3>
@@ -269,11 +269,11 @@ def wizard():
   </div>
 </form>'''
 
-def contact_section(heading_level="h2", head_title="Zakažite termin", sec_id="kontakt"):
+def contact_section(heading_level="h2", head_title="Zakažite termin", sec_id="kontakt", tag="Kontakt"):
     hours = "".join(f"<span>{h}</span>" for h in HOURS)
     return f'''<section class="contact" id="{sec_id}">
   <div class="sec-head" data-reveal>
-    <div class="sec-head__title"><p class="tag">Kontakt</p><{heading_level} class="h2">{head_title}</{heading_level}></div>
+    <div class="sec-head__title"><p class="tag">{tag}</p><{heading_level} class="h2">{head_title}</{heading_level}></div>
     <p class="sec-head__text">Izaberite uslugu i vreme koje vam odgovara, a mi vas zovemo da potvrdimo termin. Možete nas i pozvati ili nam pisati na Instagramu.</p>
   </div>
   <div class="contact__box">
@@ -288,6 +288,7 @@ def contact_section(heading_level="h2", head_title="Zakažite termin", sec_id="k
         <div class="cinfo"><span class="cinfo__ico">{ic("mail")}</span><div class="cinfo__text"><a href="{EMAIL_HREF}">{EMAIL}</a></div></div>
         <div class="cinfo"><span class="cinfo__ico">{ic("instagram")}</span><div class="cinfo__text"><a href="{IG}" target="_blank" rel="noopener">@pashaberberin</a></div></div>
         <div class="cinfo"><span class="cinfo__ico">{ic("clock")}</span><div class="cinfo__text"><span>Radno vreme:</span>{hours}</div></div>
+        <div class="cinfo"><span class="cinfo__ico">{ic("money")}</span><div class="cinfo__text"><span>Plaćanje: za sada samo gotovina</span></div></div>
       </div>
     </div>
   </div>
@@ -355,7 +356,7 @@ def slides():
           <img class="slide__img" src="images/web/{img}.jpg" alt="{alt}" loading="lazy">
           <div class="slide__overlay"></div>
           <div class="slide__text"><h3 class="slide__title">{t}</h3><p class="slide__desc">{d}</p></div>
-          <a class="btn" href="contact.html">{btn}{ic("dcaret")}</a>
+          <a class="btn" href="rezervacije.html">{btn}{ic("dcaret")}</a>
         </article>''' for i, (img, alt, t, d, btn) in enumerate(SLIDES))
     dots = "".join(f'<button class="slides__dot{" is-active" if i == 0 else ""}" type="button" aria-label="Slajd {i+1}"><span></span></button>' for i in range(len(SLIDES)))
     return s, dots
@@ -440,7 +441,7 @@ def build_index():
           <p class="tag hero__in" style="--i:0">Berber studio · Vojvode Stepe 232</p>
           <h1 class="h1 hero__title"><span class="hero__w hero__w--inv" style="--i:1">Stil,</span> <span class="hero__w hero__w--inv" style="--i:2">nega</span> <span class="hero__w hero__w--inv" style="--i:3">i</span> <span class="hero__w hero__w--inv" style="--i:4">trenutak</span> <span class="hero__w gold" style="--i:5">samo</span> <span class="hero__w gold" style="--i:6">za</span> <span class="hero__w gold" style="--i:7">vas</span></h1>
         </div>
-        <a class="btn hero__in" style="--i:8" href="contact.html">Zakaži termin{ic("dcaret")}</a>
+        <a class="btn hero__in" style="--i:8" href="rezervacije.html">Zakaži termin{ic("dcaret")}</a>
       </div>
     </div>
     <div class="scroll-ind" aria-hidden="true"><span class="scroll-ind__label">Skroluj</span><span class="scroll-ind__line"></span></div>
@@ -498,31 +499,31 @@ def build_index():
       <p class="sec-head__text">Dobar izgled počinje šišanjem, ali se ne završava tu. Posvećujemo pažnju kosi, bradi i nezi lica, uz usluge osmišljene za muškarce koji cene kvalitet.</p>
     </div>
     <div class="services__grid">
-      <a class="svc" href="#cenovnik" data-reveal>
+      <a class="svc" href="usluge.html#kosa" data-reveal>
         <div class="svc__img"><img src="images/web/fade-cut.jpg" alt="Fade šišanje, pogled sa strane" loading="lazy"></div>
         <div class="svc__title"><h3 class="h4">Šišanje i stilizovanje</h3>{ic("arrow", "icon svc__arrow")}</div>
       </a>
-      <a class="svc" href="#cenovnik" data-reveal style="--d:.08s">
+      <a class="svc" href="usluge.html#brada" data-reveal style="--d:.08s">
         <div class="svc__img"><img src="images/web/chair-closeup.jpg" alt="Berberska stolica sa zlatnim logom" loading="lazy"></div>
         <div class="svc__title"><h3 class="h4">Brada i brijanje</h3>{ic("arrow", "icon svc__arrow")}</div>
       </a>
-      <a class="svc" href="#cenovnik" data-reveal>
+      <a class="svc" href="usluge.html#lice" data-reveal>
         <div class="svc__img"><img src="images/web/towel-chair.jpg" alt="Peškir sa logom na berberskoj stolici" loading="lazy"></div>
         <div class="svc__title"><h3 class="h4">Tretmani lica</h3>{ic("arrow", "icon svc__arrow")}</div>
       </a>
-      <a class="svc" href="#vip" data-reveal style="--d:.08s">
+      <a class="svc" href="usluge.html#vip-ritual" data-reveal style="--d:.08s">
         <div class="svc__img"><img src="images/web/entrance-sign.jpg" alt="Svetleći logo Paša Berber na zidu" loading="lazy"></div>
         <div class="svc__title"><h3 class="h4">VIP Pasha ritual</h3>{ic("arrow", "icon svc__arrow")}</div>
       </a>
     </div>
-    <a class="btn" href="#cenovnik" data-reveal>Pogledaj cenovnik{ic("dcaret")}</a>
+    <a class="btn" href="usluge.html" data-reveal>Sve usluge i trajanje{ic("dcaret")}</a>
   </section>
 
   <!-- PRICING -->
   <section class="section bg-dark pricing" id="cenovnik">
     <div class="sec-head" data-reveal>
       <div class="sec-head__title"><p class="tag">Cenovnik</p><h2 class="h2">Naše cene</h2></div>
-      <p class="sec-head__text">Sve usluge i cene na jednom mestu, izražene u dinarima. Za VIP ritual izdvojite malo više vremena.</p>
+      <p class="sec-head__text">Sve usluge i cene na jednom mestu, izražene u dinarima. Za VIP ritual izdvojite od 90 do 120 minuta.</p>
     </div>
     <div class="pricing__cols">
       <div class="pricing__list">
@@ -532,7 +533,7 @@ def build_index():
         {"".join(price(n, v, d, i=i) for i, (n, v, d) in enumerate(PRICES_2))}
       </div>
     </div>
-    <a class="btn" href="contact.html" data-reveal>Zakaži termin{ic("dcaret")}</a>
+    <a class="btn" href="rezervacije.html" data-reveal>Zakaži termin{ic("dcaret")}</a>
   </section>
 
   <!-- GALLERY -->
@@ -581,6 +582,7 @@ def build_index():
           <p class="about__col" data-reveal style="--d:.08s">Posvećujemo pažnju kosi, bradi i nezi lica. Uz savremene aparate i pažljivo odabrane tretmane, svaka poseta postaje mali ritual uživanja.</p>
         </div>
         <div class="about__sign" data-reveal><span class="about__sign-name">Paša Berber</span><span class="about__sign-role">Voždovac, Beograd</span></div>
+        <a class="btn" href="o-nama.html" data-reveal>Više o nama{ic("dcaret")}</a>
       </div>
     </div>
   </section>
@@ -601,7 +603,7 @@ def build_index():
   <section class="section bg-dark stats" aria-label="Paša Berber u brojevima">
     <div class="stats__grid">
       <div class="stat" data-reveal><span class="stat__num" data-count="12">12</span><span class="stat__label">Usluga u cenovniku</span></div>
-      <div class="stat" data-reveal style="--d:.06s"><span class="stat__num" data-count="11">11</span><span class="stat__label">Koraka VIP rituala</span></div>
+      <div class="stat" data-reveal style="--d:.06s"><span class="stat__num" data-count="12">12</span><span class="stat__label">Koraka VIP rituala</span></div>
       <div class="stat" data-reveal style="--d:.12s"><span class="stat__num" data-count="15">15</span><span class="stat__label">Minuta pare za lice</span></div>
       <div class="stat" data-reveal style="--d:.18s"><span class="stat__num" data-count="232">232</span><span class="stat__label">Vojvode Stepe, Voždovac</span></div>
     </div>
@@ -631,28 +633,6 @@ def build_index():
 {SCRIPTS}'''
     open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(add_srcset(html, os.path.join(OUT, "images", "web")))
 
-def build_contact():
-    html = head("Kontakt i zakazivanje | Paša Berber",
-                "Zakažite termin u salonu Paša Berber, Vojvode Stepe 232, Voždovac. Izaberite uslugu, dan i doba dana, a mi vas zovemo da potvrdimo vaš dolazak.",
-                SITE + "contact.html")
-    html += f'''<body>
-{SPRITE}
-{nav("kontakt")}
-<main>
-  <section class="page-hero">
-    <div class="page-hero__bg" data-parallax="0.3"><img src="images/web/interior-1.jpg" alt="Crno-zlatne stolice u salonu Paša Berber" fetchpriority="high"></div>
-    <div class="page-hero__content reveal-load-page" data-reveal>
-      <p class="tag">Kontakt</p>
-      <h1 class="h1">Zakažite <span class="gold">termin</span></h1>
-      <p>Četiri kratka koraka i gotovo. Javljamo vam se da potvrdimo dan i vreme.</p>
-    </div>
-  </section>
-  {contact_section("h2", "Rezervišite svoje vreme", "forma")}
-</main>
-{footer()}
-{SCRIPTS}'''
-    open(os.path.join(OUT, "contact.html"), "w", encoding="utf-8").write(add_srcset(html, os.path.join(OUT, "images", "web")))
-
 def build_privacy():
     html = head("Politika privatnosti | Paša Berber",
                 "Politika privatnosti salona Paša Berber: koje podatke prikupljamo putem forme za zakazivanje, kako ih koristimo i kako možete tražiti njihovo brisanje.",
@@ -661,16 +641,16 @@ def build_privacy():
 {SPRITE}
 {nav("")}
 <main>
-  <section class="page-hero page-hero--short">
-    <div class="page-hero__bg" data-parallax="0.3"><img src="images/web/towel-2.jpg" alt="Peškir sa zlatnim logom Pasha" fetchpriority="high"></div>
-    <div class="page-hero__content" data-reveal>
-      <p class="tag">Pravno</p>
-      <h1 class="h1">Politika <span class="gold">privatnosti</span></h1>
+  <section class="phero">
+    <div class="phero__inner" data-reveal>
+      <p class="phero__crumb"><a href="index.html">Početna</a><span aria-hidden="true">/</span>Pravno</p>
+      <h1 class="phero__title">Politika privatnosti</h1>
+      <p class="phero__sub">Koje podatke prikupljamo, kako ih koristimo i kako možete tražiti njihovo brisanje.</p>
     </div>
   </section>
   <section class="legal bg-light">
     <div class="legal__body">
-      <p class="legal__meta small">Poslednje ažuriranje: 17. novembar 2026.</p>
+      <p class="legal__meta small">Poslednje ažuriranje: 20. novembar 2026.</p>
       <p>Ova politika objašnjava kako Paša Berber, Vojvode Stepe 232, Beograd, prikuplja i koristi lične podatke koje nam ostavite putem sajta. Podatke obrađujemo u skladu sa Zakonom o zaštiti podataka o ličnosti Republike Srbije.</p>
       <h2 class="h3">Koje podatke prikupljamo</h2>
       <p>Kada popunite formu za zakazivanje, prikupljamo:</p>
@@ -682,7 +662,7 @@ def build_privacy():
       <h2 class="h3">Vaša prava</h2>
       <p>Imate pravo da zatražite uvid, ispravku ili brisanje svojih podataka. Pišite nam na <a href="{EMAIL_HREF}">{EMAIL}</a> ili nas pozovite na <a href="tel:{PHONE_TEL}">{PHONE_TXT}</a> i obrisaćemo ih bez odlaganja.</p>
       <h2 class="h3">Kolačići</h2>
-      <p>Sajt ne koristi kolačiće za praćenje ili oglašavanje. Fontove učitavamo preko Google Fonts servisa, koji može zabeležiti vašu IP adresu.</p>
+      <p>Sajt ne koristi kolačiće za praćenje ili oglašavanje. Fontove učitavamo preko Google Fonts servisa, a na stranici Kontakt prikazujemo mapu Google Maps servisa. Oba servisa mogu zabeležiti vašu IP adresu.</p>
       <h2 class="h3">Kontakt</h2>
       <p>Paša Berber, Vojvode Stepe 232, Voždovac, Beograd. Email: <a href="{EMAIL_HREF}">{EMAIL}</a>.</p>
     </div>
@@ -692,5 +672,6 @@ def build_privacy():
 {SCRIPTS}'''
     open(os.path.join(OUT, "privacy.html"), "w", encoding="utf-8").write(add_srcset(html, os.path.join(OUT, "images", "web")))
 
-build_index(); build_contact(); build_privacy()
+import pages as _pages
+build_index(); build_privacy(); _pages.build_pages(_sys.modules[__name__])
 print("built")

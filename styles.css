@@ -1001,6 +1001,215 @@ html.is-loading, html.is-loading body { overflow: hidden; }
 }
 
 /* ==========================================================================
+   SUB-PAGES (Usluge, O nama, Rezervacije, Kontakt, Privacy)
+   Recreated from the inspo sub-pages: barbershop.framer.website /services,
+   /about, /contact and taper-barbers.framer.website /book.
+   Square corners, 1px rules, Staatliches heads, gold accent (gold-deep on cream).
+   ========================================================================== */
+.wrap { width: 100%; max-width: var(--max); margin: 0 auto; }
+.bg-white { background: #fff; color: var(--ink); }
+
+/* ---------- Page hero: short dark band with the tool pattern ---------- */
+.phero {
+  position: relative; padding: calc(var(--nav-h) + 64px) var(--pad-x) 64px; overflow: hidden; text-align: center;
+  background: var(--bg) url("images/web/pattern.svg") repeat center / 260px;
+}
+.phero::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(10, 10, 10, 0.2), rgba(10, 10, 10, 0.75) 80%); pointer-events: none; }
+.phero__inner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 14px; max-width: 900px; margin: 0 auto; }
+.phero__crumb { display: flex; align-items: center; gap: 10px; font-size: 11px; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); }
+.phero__crumb a { color: rgba(246, 242, 234, 0.6); transition: color 0.3s ease; }
+.phero__crumb a:hover { color: var(--light); }
+.phero__crumb span { color: rgba(246, 242, 234, 0.35); }
+.phero__title { font-family: var(--f-display); font-weight: 400; font-size: clamp(56px, 8vw, 112px); line-height: 0.9; letter-spacing: -0.01em; text-transform: uppercase; color: var(--light); }
+.phero__sub { max-width: 520px; color: rgba(246, 242, 234, 0.75); text-wrap: balance; }
+@media (min-width: 810px) { .phero { padding: calc(var(--nav-h) + 96px) var(--pad-x) 96px; } }
+
+/* ---------- Black title bar with gold edge (inspo "GOOD THINGS COME TOGETHER") ---------- */
+.tbar {
+  display: block; width: 100%; padding: 10px 16px 7px; border-left: 4px solid var(--gold);
+  background: var(--bg); color: var(--light);
+  font-family: var(--f-display); font-weight: 400; font-size: 28px; line-height: 1.1; letter-spacing: 0.01em; text-transform: uppercase;
+}
+@media (min-width: 810px) { .tbar { font-size: 32px; padding: 12px 18px 9px; } }
+
+/* ---------- Checklist with gold circles ---------- */
+.checks { display: flex; flex-direction: column; gap: 10px; list-style: none; font-size: 15px; }
+.checks li { display: flex; align-items: center; gap: 10px; }
+.checks__ico { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--gold-18); }
+.checks__ico .icon { font-size: 12px; color: var(--gold-deep); }
+
+/* ---------- Featured packages (Usluge) ---------- */
+.pkgs .wrap { display: flex; flex-direction: column; gap: 30px; }
+.pkgs__grid { display: grid; grid-template-columns: 1fr; gap: 44px; }
+.pkg { display: flex; flex-direction: column; gap: 16px; }
+.pkg__media { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: var(--bg); }
+.pkg__media img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.9s var(--ease-out); }
+.pkg__media::after { content: ""; position: absolute; inset: 40% 0 0; background: linear-gradient(180deg, rgba(10, 10, 10, 0), rgba(10, 10, 10, 0.85)); }
+.pkg__title { position: absolute; left: 18px; right: 18px; bottom: 16px; z-index: 1; font-family: var(--f-display); font-weight: 400; font-size: 30px; line-height: 1; text-transform: uppercase; color: var(--light); }
+.pkg__meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--ink-line); }
+.pkg__price { font-family: var(--f-display); font-size: 30px; line-height: 1; color: var(--gold-deep); }
+.pkg__dur { padding: 6px 10px 5px; background: var(--ink); color: var(--light); font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+.pkg__btn { width: 100%; margin-top: auto; }
+.pkg__btn:hover { background: var(--ink); color: var(--light); }
+@media (min-width: 810px) { .pkgs__grid { grid-template-columns: repeat(3, 1fr); gap: 24px; } }
+@media (min-width: 1200px) { .pkg:hover .pkg__media img { transform: scale(1.06); } }
+
+/* ---------- Price menu with sticky category nav (Usluge, cream) ---------- */
+.menu__wrap { display: block; }
+.menu__nav { display: none; }
+.menu__cats { display: flex; flex-direction: column; }
+.menu__cat { display: grid; grid-template-columns: 1fr; gap: 24px; padding: 40px 0; border-top: 1px solid var(--ink-line); scroll-margin-top: calc(var(--nav-h) + 16px); }
+.menu__cat:first-child { border-top: 0; padding-top: 0; }
+.menu__media { aspect-ratio: 4 / 5; max-height: 560px; overflow: hidden; background: var(--bg); }
+.menu__media img { width: 100%; height: 100%; object-fit: cover; }
+.menu__body { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.menu__lead { font-size: 15px; color: rgba(10, 10, 10, 0.7); }
+.menu__rows { display: flex; flex-direction: column; gap: 16px; margin-top: 8px; }
+.mrow__line { display: flex; align-items: center; gap: 12px; }
+.mrow__name { flex: 0 1 auto; font-family: var(--f-display); font-weight: 400; font-size: 19px; line-height: 1.1; letter-spacing: 0.02em; text-transform: uppercase; color: var(--ink); }
+.mrow__rule { flex: 1 1 24px; min-width: 16px; height: 1px; background: rgba(10, 10, 10, 0.35); }
+.mrow__dur { flex: none; font-size: 12px; font-weight: 500; color: rgba(10, 10, 10, 0.55); white-space: nowrap; }
+.mrow__price { flex: none; min-width: 76px; text-align: right; font-family: var(--f-display); font-size: 19px; color: var(--gold-deep); white-space: nowrap; }
+.mrow__sub { display: block; max-width: 92%; margin-top: 4px; font-size: 13px; line-height: 1.5; color: rgba(10, 10, 10, 0.6); }
+@media (min-width: 810px) {
+  .menu__cat { grid-template-columns: 0.85fr 1fr; gap: 34px; padding: 50px 0; }
+  .menu__media { aspect-ratio: 4 / 5; }
+}
+@media (min-width: 1100px) {
+  .menu__wrap { display: grid; grid-template-columns: 200px 1fr; gap: 60px; }
+  .menu__nav { display: flex; flex-direction: column; position: sticky; top: calc(var(--nav-h) + 40px); align-self: start; border-top: 1px solid var(--ink-line); }
+  .menu__link {
+    padding: 13px 0 11px 14px; border-bottom: 1px solid var(--ink-line); border-left: 2px solid transparent;
+    font-family: var(--f-display); font-size: 17px; letter-spacing: 0.04em; text-transform: uppercase; color: rgba(10, 10, 10, 0.6);
+    transition: color 0.3s ease, border-color 0.3s ease, padding 0.4s var(--ease-out);
+  }
+  .menu__link:hover { color: var(--ink); padding-left: 18px; }
+  .menu__link.is-active { color: var(--ink); border-left-color: var(--gold-deep); }
+}
+
+/* ---------- Big text marquee on cream ---------- */
+.mq-band { overflow: hidden; padding: 20px 0 70px; }
+.mq-band--top { padding: 50px 0 0; }
+.mq { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
+.mq__track { display: flex; width: max-content; animation: marqueeLeft 40s linear infinite; }
+.mq__word { display: flex; align-items: center; gap: 0.25em; padding-right: 0.25em; font-family: var(--f-display); font-size: clamp(64px, 9vw, 150px); line-height: 1.05; text-transform: uppercase; color: var(--ink); white-space: nowrap; }
+.mq__word svg { width: 0.36em; height: 0.36em; fill: var(--gold); flex: none; }
+
+/* ---------- O nama: story (cream) ---------- */
+.story .wrap { display: flex; flex-direction: column; gap: 56px; }
+.story__intro { max-width: 1050px; font-size: clamp(21px, 2.1vw, 28px); line-height: 1.45; font-weight: 500; letter-spacing: -0.01em; color: var(--ink); text-wrap: pretty; }
+.story__cols { display: grid; grid-template-columns: 1fr; gap: 34px; }
+.ruled { display: flex; flex-direction: column; gap: 10px; padding-left: 20px; border-left: 3px solid var(--gold); }
+.ruled__title { font-family: var(--f-display); font-weight: 400; font-size: 30px; line-height: 1.05; text-transform: uppercase; color: var(--ink); }
+.ruled p { font-size: 15px; line-height: 1.65; color: rgba(10, 10, 10, 0.72); }
+.story__split { display: grid; grid-template-columns: 1fr; gap: 34px; align-items: center; }
+.story__big { margin-bottom: 22px; font-size: clamp(19px, 1.7vw, 24px); line-height: 1.5; font-weight: 500; color: var(--ink); text-wrap: pretty; }
+.story__media { aspect-ratio: 4 / 5; max-height: 640px; overflow: hidden; }
+.story__media img { width: 100%; height: 100%; object-fit: cover; }
+@media (min-width: 810px) { .story__cols { grid-template-columns: 1fr 1fr; gap: 56px; } }
+@media (min-width: 1000px) { .story__split { grid-template-columns: 1fr 0.8fr; gap: 70px; } }
+
+/* ---------- Full-bleed photo band with parallax ---------- */
+.band { position: relative; height: 62vh; min-height: 340px; overflow: hidden; background: var(--bg); }
+.band__img { position: absolute; left: 0; right: 0; top: -15%; bottom: -15%; }
+.band__img img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ---------- O nama: image + big note + signature (dark) ---------- */
+.note__grid { display: grid; grid-template-columns: 1fr; gap: 36px; align-items: center; }
+.note__media { aspect-ratio: 4 / 5; max-height: 620px; overflow: hidden; }
+.note__media img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.05); }
+.note__big { font-size: clamp(22px, 2.3vw, 32px); line-height: 1.4; font-weight: 500; letter-spacing: -0.01em; color: var(--light); text-wrap: pretty; }
+.note__small { margin-top: 20px; max-width: 520px; font-size: 15px; line-height: 1.65; color: rgba(246, 242, 234, 0.7); }
+.note__small a { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
+.note__sign { margin-top: 30px; font-family: var(--f-script); font-size: 52px; line-height: 1; color: var(--light); }
+.note__role { margin-top: 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); }
+@media (min-width: 1000px) { .note__grid { grid-template-columns: 0.85fr 1fr; gap: 80px; } }
+
+/* ---------- O nama: video cards styled like the inspo team cards ---------- */
+.crews { display: flex; flex-direction: column; gap: 44px; padding-top: 0; }
+.crews__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.crew { display: flex; flex-direction: column; }
+.crew__media { aspect-ratio: 4 / 5; overflow: hidden; background: var(--bg); }
+.crew__media video { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1); transition: filter 0.6s ease; }
+.crew:hover .crew__media video { filter: none; }
+.crew__cap { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 10px; border-left: 2px solid var(--gold); background: var(--bg); text-align: center; }
+.crew__name { font-family: var(--f-display); font-size: 20px; letter-spacing: 0.03em; text-transform: uppercase; }
+.crew__role { font-size: 13px; color: rgba(246, 242, 234, 0.65); }
+@media (min-width: 1000px) { .crews__grid { grid-template-columns: repeat(4, 1fr); gap: 16px; } }
+@media (hover: none) { .crew__media video { filter: none; } }
+
+/* ---------- Rezervacije: split booking layout (Taper /book) ---------- */
+.book__grid { display: grid; grid-template-columns: 1fr; gap: 44px; }
+.book__title { font-family: var(--f-display); font-weight: 400; font-size: clamp(56px, 7vw, 104px); line-height: 0.9; text-transform: uppercase; color: var(--ink); }
+.book__script { display: block; margin-top: 4px; font-family: var(--f-script); font-size: 1.05em; line-height: 1; text-transform: none; color: var(--gold-deep); }
+.book__lead { margin-top: 22px; max-width: 440px; color: rgba(10, 10, 10, 0.75); }
+.book__steps { display: flex; flex-direction: column; gap: 10px; margin: 26px 0 30px; list-style: none; }
+.book__steps li { display: flex; align-items: baseline; gap: 12px; font-weight: 500; }
+.book__steps span { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; color: var(--gold-deep); }
+.hours { border-top: 1px solid var(--ink-line); }
+.hours__row { display: flex; justify-content: space-between; gap: 20px; padding: 14px 0; border-bottom: 1px solid var(--ink-line); font-size: 15px; }
+.hours__row span:first-child { font-weight: 600; }
+.hours__row span:last-child { color: rgba(10, 10, 10, 0.6); text-align: right; }
+.book__alt { display: flex; flex-direction: column; gap: 4px; margin-top: 22px; font-size: 15px; }
+.book__alt a, .book__alt span { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; }
+.book__alt .icon { font-size: 20px; color: var(--gold-deep); }
+.book__alt a:hover { color: var(--gold-deep); }
+.book__card { padding: 34px 20px 24px; background: var(--bg-2); color: var(--light); }
+.book { padding-bottom: 40px; }
+@media (min-width: 810px) { .book__card { padding: 44px 40px 32px; } }
+@media (min-width: 1100px) { .book__grid { grid-template-columns: 0.85fr 1fr; gap: 80px; align-items: start; } .book__info { position: sticky; top: calc(var(--nav-h) + 40px); } }
+
+/* ---------- FAQ with plus icons (Taper) ---------- */
+.faqs { padding-top: 40px; }
+.faqs__wrap { max-width: 1000px; }
+.faqs__label { display: flex; gap: 14px; padding-bottom: 16px; border-bottom: 1px solid var(--ink-line); font-size: 12px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink); }
+.faqs__label span { color: var(--gold-deep); }
+.qa { border-bottom: 1px solid var(--ink-line); }
+.qa summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 26px 0; list-style: none; cursor: pointer; }
+.qa summary::-webkit-details-marker { display: none; }
+.qa__q { font-family: var(--f-display); font-size: clamp(22px, 2.4vw, 32px); line-height: 1.1; text-transform: uppercase; color: var(--ink); transition: color 0.3s ease; }
+.qa summary:hover .qa__q { color: var(--gold-deep); }
+.qa__ico { position: relative; flex: none; width: 18px; height: 18px; transition: transform 0.45s var(--ease-out); }
+.qa__ico::before, .qa__ico::after { content: ""; position: absolute; left: 0; top: 8px; width: 18px; height: 2px; background: var(--gold-deep); }
+.qa__ico::after { transform: rotate(90deg); }
+.qa[open] .qa__ico { transform: rotate(45deg); }
+.qa__a { max-width: 700px; padding: 0 0 26px; line-height: 1.65; color: rgba(10, 10, 10, 0.72); }
+.qa__a a { color: var(--gold-deep); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- Kontakt: 3-column strip + follow (inspo /contact) ---------- */
+.cstrip { padding: 50px 20px 60px; background: var(--bg); }
+.cstrip__grid { display: grid; grid-template-columns: 1fr; }
+.cstrip__col { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 30px 10px; border-bottom: 1px solid var(--line); text-align: center; }
+.cstrip__col > .icon { font-size: 30px; color: var(--gold); }
+.cstrip__col p { line-height: 1.7; color: rgba(246, 242, 234, 0.8); }
+.cstrip__col p a { transition: color 0.3s ease; }
+.cstrip__col p a:hover { color: var(--gold); }
+.cstrip__hours span { display: block; }
+.cstrip__follow { display: flex; flex-direction: column; align-items: center; gap: 16px; margin-top: 40px; }
+.cstrip__follow .h4 { color: var(--gold); }
+.cstrip__pay { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: rgba(246, 242, 234, 0.7); }
+.cstrip__pay .icon { font-size: 18px; color: var(--gold); }
+@media (min-width: 810px) {
+  .cstrip { padding: 80px 50px; }
+  .cstrip__grid { grid-template-columns: repeat(3, 1fr); }
+  .cstrip__col { border-bottom: 0; border-right: 1px solid var(--line); padding: 10px 20px; }
+  .cstrip__col:last-child { border-right: 0; }
+}
+
+/* ---------- Kontakt: map card over split background ---------- */
+.mapsec { display: flex; flex-direction: column; align-items: center; gap: 44px; padding: 60px 20px; background: linear-gradient(180deg, var(--light) 50%, var(--gold) 50%); color: var(--ink); }
+.mapsec .tag { color: var(--gold-deep); }
+.mapsec__card { width: 100%; max-width: 1000px; padding: 12px; background: var(--bg); }
+.mapsec__card iframe { display: block; width: 100%; aspect-ratio: 16 / 9; min-height: 320px; border: 0; filter: grayscale(1) contrast(1.05); background: var(--bg-2); }
+.mapsec__actions { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 20px 10px 10px; }
+@media (min-width: 810px) {
+  .mapsec { padding: 100px 50px; }
+  .mapsec__actions { flex-direction: row; justify-content: center; gap: 30px; }
+}
+
+@media (prefers-reduced-motion: reduce) { .mq__track { animation: none; } }
+
+/* ==========================================================================
    PHONE OPTIMISATION (<810px): 44px tap targets, readable small labels,
    shorter stopwatch scroll
    ========================================================================== */

@@ -1,0 +1,340 @@
+# ==========================================================================
+# SUB-PAGES: Usluge, O nama, Rezervacije, Kontakt (+ privacy hero)
+# Layouts follow the inspo sub-pages:
+#   barbershop.framer.website /services /about /contact  (page hero with tool
+#   pattern, black title bars, cream price menu with sticky category nav,
+#   gold-ruled headings, checklist, full-bleed photo band, team-style cards,
+#   3-column contact strip, centred card over a split background)
+#   taper-barbers.framer.website /book                    (split booking layout,
+#   hours as rows, FAQ with plus icons, script accent in the heading)
+# Copy: client price list PDF, the client's own welcome text (kept in their
+# "ti" voice on O nama), client answers (cash only, own products coming,
+# owner stays anonymous).
+# ==========================================================================
+import os
+
+
+def build_pages(b):
+    ic, head, nav, footer, SPRITE, SCRIPTS = b.ic, b.head, b.nav, b.footer, b.SPRITE, b.SCRIPTS
+    SITE, IG, TT, MAPS = b.SITE, b.IG, b.TT, b.MAPS
+    PHONE_TEL, PHONE_TXT, EMAIL, EMAIL_HREF, HOURS = b.PHONE_TEL, b.PHONE_TXT, b.EMAIL, b.EMAIL_HREF, b.HOURS
+
+    write_pattern(b)
+
+    def write(name, html):
+        open(os.path.join(b.OUT, name), "w", encoding="utf-8").write(b.add_srcset(html, os.path.join(b.OUT, "images", "web")))
+
+    def vid(name, label):
+        return (f'<video src="images/web/{name}.mp4" poster="images/web/{name}-poster.jpg" muted loop playsinline '
+                f'preload="none" data-inview aria-label="{label}"></video>')
+
+    def phero(title, sub, crumb):
+        return f'''<section class="phero">
+    <div class="phero__inner" data-reveal>
+      <p class="phero__crumb"><a href="index.html">Početna</a><span aria-hidden="true">/</span>{crumb}</p>
+      <h1 class="phero__title">{title}</h1>
+      <p class="phero__sub">{sub}</p>
+    </div>
+  </section>'''
+
+    def tbar(text, tag="h2"):
+        return f'<{tag} class="tbar">{text}</{tag}>'
+
+    def checks(items):
+        return '<ul class="checks">' + "".join(f'<li><span class="checks__ico">{ic("check")}</span>{t}</li>' for t in items) + "</ul>"
+
+    def marquee(words):
+        one = "".join(f'<span class="mq__word">{w}<svg aria-hidden="true"><use href="#i-star"/></svg></span>' for w in words)
+        return f'<div class="mq" aria-hidden="true"><div class="mq__track">{one}{one}</div></div>'
+
+    TICK = ["Šišanje", "Fade", "Brijanje britvom", "Royal brijanje", "Tretman lica", "VIP ritual"]
+    hours_rows = "".join(
+        f'<div class="hours__row"><span>{h.split(":", 1)[0]}</span><span>{h.split(":", 1)[1].strip()}</span></div>' for h in HOURS)
+
+    # ================================================================== USLUGE
+    FEATURED = [
+        ("towel-1", "Crni peškir sa zlatnim logom Pasha", "VIP Pasha spa ritual", "6.000 RSD", "90–120 min",
+         ["Pranje kose, šišanje i brada", "15 minuta pare za lice", "Maska, topli i hladni peškir", "Masaža lica i ramena"]),
+        ("beard-trim-poster", "Oblikovanje brade u salonu Paša Berber", "Royal brijanje", "2.400 RSD", "35–45 min",
+         ["Topli peškir", "Para za lice", "Brijanje britvom"]),
+        ("interior-2", "Lavaboi i ogledala u salonu", "Facial Spa tretman", "2.600 RSD", "25–30 min",
+         ["Piling lica", "Topli peškir", "Hladni peškir"]),
+    ]
+    pkg_html = "".join(f'''<article class="pkg" data-reveal style="--d:{i*0.08:.2f}s">
+          <div class="pkg__media"><img src="images/web/{img}.jpg" alt="{alt}" loading="lazy"><h3 class="pkg__title">{t}</h3></div>
+          <div class="pkg__meta"><span class="pkg__price">{price}</span><span class="pkg__dur">{dur}</span></div>
+          {checks(items)}
+          <a class="btn btn--dark pkg__btn" href="rezervacije.html">Zakaži termin{ic("dcaret")}</a>
+        </article>''' for i, (img, alt, t, price, dur, items) in enumerate(FEATURED))
+
+    MENU = [
+        ("kosa", "Kosa", "Šišanje i stilizovanje", "fade-cut", "Fade šišanje iz salona Paša Berber",
+         "Svako šišanje počinje razgovorom o tome kako volite da nosite kosu.",
+         [("Muško šišanje", "30–45 min", "3.200 RSD", ""), ("Fade šišanje", "30–45 min", "1.800 RSD", ""),
+          ("Šišanje makazama", "35–45 min", "2.700 RSD", ""), ("Pranje i stilizovanje kose", "15–20 min", "800 RSD", ""),
+          ("Brijanje glave", "30 min", "1.800 RSD", "")]),
+        ("brada", "Brada", "Brada i brijanje", "chair-closeup", "Berberska stolica sa zlatnim logom na naslonu",
+         "Topao peškir, blaga para i britva, bez žurbe.",
+         [("Brijanje brade britvom", "30 min", "1.600 RSD", ""),
+          ("Royal brijanje", "35–45 min", "2.400 RSD", "Sa toplim peškirom i parom za lice"),
+          ("Farbanje brade", "20–30 min", "1.800 RSD", "")]),
+        ("lice", "Lice i nega", "Lice i nega", "towel-chair", "Peškir sa logom na berberskoj stolici",
+         "Mali predah za kožu posle dugog dana.",
+         [("Facial Spa tretman lica", "25–30 min", "2.600 RSD", "Piling lica, topli i hladni peškir"),
+          ("Maska za lice", "15–20 min", "800 RSD", ""), ("Masaža lica", "15–20 min", "1.000 RSD", "")]),
+        ("vip-ritual", "VIP ritual", "VIP Pasha spa ritual", "interior-3", "Stolica i radno mesto u crno-zlatnom enterijeru",
+         "Za dane kada želite da ostanete malo duže. Kompletan ritual, od pranja kose do završnog mirisa.",
+         [("VIP Pasha spa ritual", "90–120 min", "6.000 RSD",
+           "Pranje kose, šišanje i sređivanje brade, 15 minuta pare za lice, maska, topli i hladni peškir, masaža lica i masaža ramena masažnim pištoljem, krema za lice, stilizovanje kose i završni miris.")]),
+    ]
+
+    def mrow(name, dur, price, sub):
+        s = f'<span class="mrow__sub">{sub}</span>' if sub else ""
+        return f'''<div class="mrow"><div class="mrow__line"><h4 class="mrow__name">{name}</h4><span class="mrow__rule"></span><span class="mrow__dur">{dur}</span><span class="mrow__price">{price}</span></div>{s}</div>'''
+
+    menu_nav = "".join(f'<a class="menu__link{" is-active" if i == 0 else ""}" href="#{cid}" data-menu-link="{cid}">{label}</a>'
+                       for i, (cid, label, *_r) in enumerate(MENU))
+    menu_html = "".join(f'''<article class="menu__cat" id="{cid}" data-menu-cat data-reveal>
+            <div class="menu__media"><img src="images/web/{img}.jpg" alt="{alt}" loading="lazy"></div>
+            <div class="menu__body">
+              {tbar(title, "h3")}
+              <p class="menu__lead">{lead}</p>
+              <div class="menu__rows">{"".join(mrow(*r) for r in rows)}</div>
+            </div>
+          </article>''' for (cid, label, title, img, alt, lead, rows) in MENU)
+
+    html = head("Usluge i cene | Paša Berber, Voždovac",
+                "Šišanje, fade, brijanje britvom, royal brijanje, tretmani lica i VIP Pasha spa ritual. Cene i okvirno trajanje svake usluge u salonu Paša Berber.",
+                SITE + "usluge.html")
+    html += f'''<body>
+{SPRITE}
+{nav("usluge")}
+<main>
+  {phero("Usluge", "Kosa, brada i nega lica. Cene su u dinarima, a trajanje je okvirno.", "Usluge")}
+
+  <section class="section bg-white pkgs">
+    <div class="wrap">
+      {tbar("Izdvajamo iz cenovnika")}
+      <div class="pkgs__grid">{pkg_html}
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-light menu" id="cenovnik">
+    <div class="wrap menu__wrap">
+      <nav class="menu__nav" aria-label="Kategorije usluga">{menu_nav}</nav>
+      <div class="menu__cats">{menu_html}
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-light mq-band">{marquee(TICK)}</section>
+
+  {b.contact_section("h2", "Zakažite termin", "kontakt", tag="Rezervacije")}
+</main>
+{footer()}
+{SCRIPTS}'''
+    write("usluge.html", html)
+
+    # ================================================================== O NAMA
+    REEL = [("salon-cape", "Priprema", "Pre svakog šišanja", "Berber stavlja ogrtač klijentu u salonu"),
+            ("beard-trim", "Brada", "Oblikovanje i linije", "Oblikovanje brade mašinicom i češljem"),
+            ("salon-tools", "Naš alat", "Na radnom mestu", "Mašinice za šišanje na radnom mestu"),
+            ("fade-back", "Fade", "Gotov rez", "Gotovo fade šišanje, pogled otpozadi")]
+    reel_html = "".join(f'''<figure class="crew" data-reveal style="--d:{i*0.06:.2f}s">
+          <div class="crew__media">{vid(f, a)}</div>
+          <figcaption class="crew__cap"><span class="crew__name">{t}</span><span class="crew__role">{s}</span></figcaption>
+        </figure>''' for i, (f, t, s, a) in enumerate(REEL))
+
+    html = head("O nama | Paša Berber, berber salon na Voždovcu",
+                "Paša Berber je berber salon u Vojvode Stepe 232 na Voždovcu. Razgovor pre šišanja, topao peškir, britva i VIP spa ritual za muškarce koji vole da uživaju.",
+                SITE + "o-nama.html")
+    html += f'''<body>
+{SPRITE}
+{nav("o-nama")}
+<main>
+  {phero("O nama", "Berber salon na Voždovcu, Vojvode Stepe 232.", "O nama")}
+
+  <section class="bg-light mq-band mq-band--top">{marquee(TICK)}</section>
+
+  <section class="section bg-light story">
+    <div class="wrap">
+      <p class="story__intro" data-reveal>Dobro došao. Znaš onaj trenutak kad sedneš u berbersku stolicu, nasloniš glavu i dan malo uspori? Želimo da se baš tako osećaš kod nas.</p>
+      <div class="story__cols">
+        <div class="ruled" data-reveal>
+          <h2 class="ruled__title">Prvo razgovor:</h2>
+          <p>Zato prvo porazgovaramo o tome kako voliš da nosiš kosu i bradu. Nekad želiš da zadržiš svoj prepoznatljiv izgled, nekad je vreme da probaš nešto novo. U oba slučaja, važno nam je da se nasmeješ kad se pogledaš u ogledalo.</p>
+        </div>
+        <div class="ruled" data-reveal style="--d:.08s">
+          <h2 class="ruled__title">Detalji koji prijaju:</h2>
+          <p>Posebno volimo one detalje zbog kojih na trenutak zatvoriš oči. Topao peškir i blagu paru pre brijanja britvom. Masažu lica posle dugog dana.</p>
+        </div>
+      </div>
+      <div class="story__split">
+        <div class="story__text" data-reveal>
+          <p class="story__big">A kad poželiš da ostaneš malo duže, tu je naš VIP Pasha Spa tretman. Dok mi sredimo kosu i bradu, posvetimo pažnju tvom licu i masažom opustimo ramena, tvoje je samo da se udobno smestiš i uživaš.</p>
+          {checks(["Topli i hladni peškiri", "15 minuta pare za lice", "Masaža lica i ramena"])}
+        </div>
+        <div class="story__media" data-reveal><img src="images/web/sign-wall.jpg" alt="Svetleći znak Pasha Berber na prugastom zidu salona" loading="lazy"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-hidden="true">
+    <div class="band__img" data-parallax="0.25"><img src="images/web/interior-1.jpg" alt="" loading="lazy"></div>
+  </section>
+
+  <section class="section bg-dark-2 note">
+    <div class="wrap note__grid">
+      <div class="note__media" data-reveal><img src="images/web/fade-cut.jpg" alt="Fade šišanje iz salona Paša Berber" loading="lazy"></div>
+      <div class="note__body" data-reveal>
+        <p class="note__big">Želimo da od nas poneseš dobru frizuru i onaj osećaj da si danas uradio nešto lepo za sebe.</p>
+        <p class="note__small">Uskoro i naši proizvodi za kosu i bradu, da negu iz salona poneseš i kući. Pratite nas na Instagramu <a href="{IG}" target="_blank" rel="noopener">@pashaberberin</a>.</p>
+        <p class="note__sign">Paša Berber</p>
+        <p class="note__role">Vojvode Stepe 232, Voždovac</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-dark-2 crews">
+    <div class="sec-head" data-reveal>
+      <div class="sec-head__title"><p class="tag">Iz salona</p><h2 class="h2">Pogled iza stolice</h2></div>
+      <p class="sec-head__text">Nekoliko sekundi iz običnog dana u salonu na Vojvode Stepe 232.</p>
+    </div>
+    <div class="wrap crews__grid">
+      {reel_html}
+    </div>
+  </section>
+
+  {b.contact_section("h2", "Zakažite termin", "kontakt", tag="Rezervacije")}
+</main>
+{footer()}
+{SCRIPTS}'''
+    write("o-nama.html", html)
+
+    # ============================================================= REZERVACIJE
+    FAQ = [
+        ("Da li moram da znam koju frizuru želim?", "Ne morate. Svako šišanje počinje razgovorom o tome kako volite da nosite kosu i bradu, pa zajedno odlučimo."),
+        ("Koliko traje termin?", 'Zavisi od usluge. Većina šišanja traje 30 do 45 minuta, a VIP Pasha spa ritual 90 do 120 minuta. Trajanje svake usluge piše na stranici <a href="usluge.html">Usluge</a>.'),
+        ("Kako mogu da platim?", "Za sada plaćanje u salonu primamo samo u gotovini."),
+        ("Šta ako ne mogu da dođem?", f'Javite nam se što pre telefonom ili porukom na <a href="{IG}" target="_blank" rel="noopener">Instagramu</a>, pa ćemo zajedno naći novi termin.'),
+    ]
+    faq_html = "".join(f'''<details class="qa" data-reveal style="--d:{i*0.05:.2f}s">
+          <summary><span class="qa__q">{q}</span><span class="qa__ico" aria-hidden="true"></span></summary>
+          <p class="qa__a">{a}</p>
+        </details>''' for i, (q, a) in enumerate(FAQ))
+
+    html = head("Zakažite termin | Paša Berber, Voždovac",
+                "Zakažite šišanje, brijanje ili VIP Pasha spa ritual u salonu Paša Berber. Izaberite uslugu, dan i doba dana, a mi vas zovemo da potvrdimo tačan termin.",
+                SITE + "rezervacije.html")
+    html += f'''<body>
+{SPRITE}
+{nav("rezervacije")}
+<main>
+  {phero("Rezervacije", "Četiri kratka koraka i gotovo. Javljamo vam se da potvrdimo dan i vreme.", "Rezervacije")}
+
+  <section class="section bg-light book" id="forma">
+    <div class="wrap book__grid">
+      <div class="book__info" data-reveal>
+        <h2 class="book__title">Zakažite <span class="book__script">svoj termin.</span></h2>
+        <p class="book__lead">Izaberite uslugu, dan i doba dana. Pozvaćemo vas da potvrdimo tačan termin.</p>
+        <ol class="book__steps">
+          <li><span>01</span>Izaberite uslugu</li>
+          <li><span>02</span>Recite nam kada vam odgovara</li>
+          <li><span>03</span>Mi vas zovemo da potvrdimo</li>
+        </ol>
+        <div class="hours">{hours_rows}</div>
+        <div class="book__alt">
+          <a href="tel:{PHONE_TEL}">{ic("phone2")}{PHONE_TXT}</a>
+          <a href="{IG}" target="_blank" rel="noopener">{ic("instagram")}@pashaberberin</a>
+          <span>{ic("money")}Plaćanje: za sada samo gotovina</span>
+        </div>
+      </div>
+      <div class="book__card" data-reveal style="--d:.08s">{b.wizard()}</div>
+    </div>
+  </section>
+
+  <section class="section bg-light faqs">
+    <div class="wrap faqs__wrap">
+      <p class="faqs__label"><span>(01)</span>Pre nego što dođete</p>
+      <div class="faqs__list">{faq_html}
+      </div>
+    </div>
+  </section>
+</main>
+{footer()}
+{SCRIPTS}'''
+    write("rezervacije.html", html)
+
+    # ================================================================= KONTAKT
+    MAP_EMBED = "https://www.google.com/maps/embed?origin=mfe&amp;pb=!1m3!2m1!1sVojvode+Stepe+232,+Beograd!6i16"
+    hours_spans = "".join(f"<span>{h}</span>" for h in HOURS)
+    html = head("Kontakt | Paša Berber, Vojvode Stepe 232",
+                "Kontakt salona Paša Berber: Vojvode Stepe 232, Voždovac, Beograd. Telefon, Instagram, radno vreme i mapa. Javite nam se ili odmah zakažite svoj termin.",
+                SITE + "kontakt.html")
+    html += f'''<body>
+{SPRITE}
+{nav("kontakt")}
+<main>
+  {phero("Kontakt", "Vojvode Stepe 232, Voždovac, Beograd.", "Kontakt")}
+
+  <section class="cstrip">
+    <div class="wrap cstrip__grid">
+      <div class="cstrip__col" data-reveal>
+        {ic("pin")}
+        <h2 class="h3">Lokacija</h2>
+        <p>Vojvode Stepe 232<br>Voždovac, Beograd</p>
+        <a class="link-arrow" href="{MAPS}" target="_blank" rel="noopener">Pogledaj na mapi{ic("caret")}</a>
+      </div>
+      <div class="cstrip__col" data-reveal style="--d:.08s">
+        {ic("phone")}
+        <h2 class="h3">Kontakt</h2>
+        <p><a href="tel:{PHONE_TEL}">{PHONE_TXT}</a><br><a href="{EMAIL_HREF}">{EMAIL}</a></p>
+      </div>
+      <div class="cstrip__col" data-reveal style="--d:.16s">
+        {ic("clock")}
+        <h2 class="h3">Radno vreme</h2>
+        <p class="cstrip__hours">{hours_spans}</p>
+      </div>
+    </div>
+    <div class="cstrip__follow" data-reveal>
+      <p class="h4">Pratite nas</p>
+      <div class="socials">
+        <a class="social" href="{IG}" target="_blank" rel="noopener" aria-label="Instagram">{ic("instagram")}</a>
+        <a class="social" href="{TT}" target="_blank" rel="noopener" aria-label="TikTok">{ic("tiktok")}</a>
+      </div>
+      <p class="cstrip__pay">{ic("money")}Plaćanje u salonu: za sada samo gotovina</p>
+    </div>
+  </section>
+
+  <section class="mapsec">
+    <div class="sec-head sec-head--center" data-reveal>
+      <div class="sec-head__title"><p class="tag">Kako do nas</p><h2 class="h2">Vojvode Stepe 232</h2></div>
+      <p class="sec-head__text">Salon je na Voždovcu. Pre dolaska zakažite termin, da vas stolica čeka.</p>
+    </div>
+    <div class="mapsec__card" data-reveal>
+      <iframe src="{MAP_EMBED}" title="Mapa: Paša Berber, Vojvode Stepe 232, Beograd" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      <div class="mapsec__actions">
+        <a class="btn btn--solid" href="rezervacije.html">Zakaži termin{ic("dcaret")}</a>
+        <a class="link-arrow" href="{MAPS}" target="_blank" rel="noopener">Otvori u Google mapama{ic("caret")}</a>
+      </div>
+    </div>
+  </section>
+</main>
+{footer()}
+{SCRIPTS}'''
+    write("kontakt.html", html)
+
+
+def write_pattern(b):
+    """Dark hero pattern (inspo: scattered barber tools). Built from the inspo-exact
+    Phosphor scissors path plus the 4-point star, at very low opacity."""
+    sc = b.ICONS["scissors"]
+    tile = f'''<svg xmlns="http://www.w3.org/2000/svg" width="260" height="260" viewBox="0 0 260 260">
+<g fill="#f6f2ea" fill-opacity="0.06">
+<g transform="translate(24 30) rotate(-18 28 28) scale(0.22)">{sc}</g>
+<g transform="translate(150 150) rotate(32 24 24) scale(0.19)">{sc}</g>
+<g transform="translate(170 36) scale(0.2)"><path d="M 45 0 L 57.154 32.846 L 90 45 L 57.154 57.154 L 45 90 L 32.846 57.154 L 0 45 L 32.846 32.846 Z"/></g>
+<g transform="translate(48 180) scale(0.14)"><path d="M 45 0 L 57.154 32.846 L 90 45 L 57.154 57.154 L 45 90 L 32.846 57.154 L 0 45 L 32.846 32.846 Z"/></g>
+</g></svg>'''
+    open(os.path.join(b.OUT, "images", "web", "pattern.svg"), "w", encoding="utf-8").write(tile)
