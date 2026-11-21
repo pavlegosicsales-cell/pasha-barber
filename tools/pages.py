@@ -41,7 +41,7 @@ def build_pages(b):
         return f'<{tag} class="tbar">{text}</{tag}>'
 
     def checks(items):
-        return '<ul class="checks">' + "".join(f'<li><span class="checks__ico">{ic("check")}</span>{t}</li>' for t in items) + "</ul>"
+        return '<ul class="checks">' + "".join(f'<li><span class="checks__ico">{ic("sparkle")}</span>{t}</li>' for t in items) + "</ul>"
 
     def marquee(words):
         one = "".join(f'<span class="mq__word">{w}<svg aria-hidden="true"><use href="#i-star"/></svg></span>' for w in words)
@@ -60,11 +60,13 @@ def build_pages(b):
         ("interior-2", "Lavaboi i ogledala u salonu", "Facial Spa tretman", "2.600 RSD", "25–30 min",
          ["Piling lica", "Topli peškir", "Hladni peškir"]),
     ]
+    from urllib.parse import quote as _q
+    WIZ_NAME = {"VIP Pasha spa ritual": _q("VIP Pasha spa ritual"), "Royal brijanje": _q("Royal brijanje"), "Facial Spa tretman": _q("Facial Spa tretman lica")}
     pkg_html = "".join(f'''<article class="pkg" data-reveal style="--d:{i*0.08:.2f}s">
           <div class="pkg__media"><img src="images/web/{img}.jpg" alt="{alt}" loading="lazy"><h3 class="pkg__title">{t}</h3></div>
           <div class="pkg__meta"><span class="pkg__price">{price}</span><span class="pkg__dur">{dur}</span></div>
           {checks(items)}
-          <a class="btn btn--dark pkg__btn" href="rezervacije.html">Zakaži termin{ic("dcaret")}</a>
+          <a class="btn btn--dark pkg__btn" href="rezervacije.html?usluga={WIZ_NAME[t]}#forma">Zakaži termin{ic("dcaret")}</a>
         </article>''' for i, (img, alt, t, price, dur, items) in enumerate(FEATURED))
 
     MENU = [
@@ -90,7 +92,11 @@ def build_pages(b):
 
     def mrow(name, dur, price, sub):
         s = f'<span class="mrow__sub">{sub}</span>' if sub else ""
-        return f'''<div class="mrow"><div class="mrow__line"><h4 class="mrow__name">{name}</h4><span class="mrow__rule"></span><span class="mrow__dur">{dur}</span><span class="mrow__price">{price}</span></div>{s}</div>'''
+        from urllib.parse import quote
+        return (f'<a class="mrow" href="rezervacije.html?usluga={quote(name)}#forma" aria-label="Zakaži: {name}, {price}">'
+                f'<span class="mrow__line"><span class="mrow__name">{name}</span><span class="mrow__rule"></span>'
+                f'<span class="mrow__dur">{dur}</span><span class="mrow__price">{price}</span>'
+                f'<span class="mrow__go">{ic("caret")}</span></span>{s}</a>')
 
     menu_nav = "".join(f'<a class="menu__link{" is-active" if i == 0 else ""}" href="#{cid}" data-menu-link="{cid}">{label}</a>'
                        for i, (cid, label, *_r) in enumerate(MENU))
@@ -100,6 +106,7 @@ def build_pages(b):
               {tbar(title, "h3")}
               <p class="menu__lead">{lead}</p>
               <div class="menu__rows">{"".join(mrow(*r) for r in rows)}</div>
+              <a class="btn btn--dark menu__btn" href="rezervacije.html?kategorija={"vip" if cid == "vip-ritual" else cid}#forma">Zakaži termin{ic("dcaret")}</a>
             </div>
           </article>''' for (cid, label, title, img, alt, lead, rows) in MENU)
 
@@ -219,10 +226,10 @@ def build_pages(b):
         ("Kako mogu da platim?", "Za sada plaćanje u salonu primamo samo u gotovini."),
         ("Šta ako ne mogu da dođem?", f'Javite nam se što pre telefonom ili porukom na <a href="{IG}" target="_blank" rel="noopener">Instagramu</a>, pa ćemo zajedno naći novi termin.'),
     ]
-    faq_html = "".join(f'''<details class="qa" data-reveal style="--d:{i*0.05:.2f}s">
-          <summary><span class="qa__q">{q}</span><span class="qa__ico" aria-hidden="true"></span></summary>
-          <p class="qa__a">{a}</p>
-        </details>''' for i, (q, a) in enumerate(FAQ))
+    faq_html = "".join(f'''<div class="qa" data-qa data-reveal style="--d:{i*0.05:.2f}s">
+          <button class="qa__btn" type="button" aria-expanded="false" aria-controls="qa-{i}"><span class="qa__q">{q}</span><span class="qa__ico" aria-hidden="true"></span></button>
+          <div class="qa__panel" id="qa-{i}" role="region"><div class="qa__inner"><p class="qa__a">{a}</p></div></div>
+        </div>''' for i, (q, a) in enumerate(FAQ))
 
     html = head("Zakažite termin | Paša Berber, Voždovac",
                 "Zakažite šišanje, brijanje ili VIP Pasha spa ritual u salonu Paša Berber. Izaberite uslugu, dan i doba dana, a mi vas zovemo da potvrdimo tačan termin.",
@@ -307,17 +314,60 @@ def build_pages(b):
     </div>
   </section>
 
-  <section class="mapsec">
+  <section class="mapsec" id="poruka">
     <div class="sec-head sec-head--center" data-reveal>
-      <div class="sec-head__title"><p class="tag">Kako do nas</p><h2 class="h2">Vojvode Stepe 232</h2></div>
-      <p class="sec-head__text">Salon je na Voždovcu. Pre dolaska zakažite termin, da vas stolica čeka.</p>
+      <div class="sec-head__title"><p class="tag">Pišite nam</p><h2 class="h2">Pošaljite nam poruku</h2></div>
+      <p class="sec-head__text">Imate pitanje o usluzi, ceni ili terminu? Pišite nam, javićemo vam se uskoro.</p>
     </div>
-    <div class="mapsec__card" data-reveal>
-      <iframe src="{MAP_EMBED}" title="Mapa: Paša Berber, Vojvode Stepe 232, Beograd" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-      <div class="mapsec__actions">
+    <div class="msg__card" data-reveal>
+      <form class="msg" data-msgform novalidate>
+        <p class="h3 msg__title">Recite nam šta vas zanima</p>
+        <div class="fields msg__fields">
+          <label class="field" data-required>
+            <span class="field__label">Ime i prezime</span>
+            <input type="text" name="ime" autocomplete="name" placeholder="Marko Marković">
+            <span class="field__err">Upišite vaše ime.</span>
+          </label>
+          <label class="field" data-required data-type="tel">
+            <span class="field__label">Telefon</span>
+            <input type="tel" name="telefon" autocomplete="tel" inputmode="tel" placeholder="06x xxx xxxx">
+            <span class="field__err">Upišite ispravan broj telefona.</span>
+          </label>
+          <label class="field msg__wide" data-type="email">
+            <span class="field__label">Email <small>opciono</small></span>
+            <input type="email" name="email" autocomplete="email" placeholder="ime@primer.rs">
+            <span class="field__err">Proverite email adresu.</span>
+          </label>
+          <label class="field msg__wide" data-required>
+            <span class="field__label">Poruka</span>
+            <textarea name="poruka" rows="4" placeholder="Npr. koliko traje šišanje makazama?"></textarea>
+            <span class="field__err">Napišite poruku.</span>
+          </label>
+        </div>
+        <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button type="submit" class="msg__send"><span data-msg-label>Pošalji poruku</span>{ic("caret")}</button>
+        <p class="msg__error" role="alert"></p>
+        <div class="msg__done" role="status" aria-live="polite">
+          <div class="wizard__done-ico">{ic("check")}</div>
+          <p class="h3">Hvala, poruka je poslata</p>
+          <p>Javićemo vam se uskoro. Ako želite da zakažete, možete odmah na stranici <a href="rezervacije.html">Rezervacije</a>.</p>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="kmap">
+    <div class="kmap__info" data-reveal>
+      <p class="tag">Kako do nas</p>
+      <h2 class="h2">Vojvode Stepe 232</h2>
+      <p>Salon je na Voždovcu. Pre dolaska zakažite termin, da vas stolica čeka.</p>
+      <div class="kmap__actions">
         <a class="btn btn--solid" href="rezervacije.html">Zakaži termin{ic("dcaret")}</a>
         <a class="link-arrow" href="{MAPS}" target="_blank" rel="noopener">Otvori u Google mapama{ic("caret")}</a>
       </div>
+    </div>
+    <div class="kmap__map" data-reveal>
+      <iframe src="{MAP_EMBED}" title="Mapa: Paša Berber, Vojvode Stepe 232, Beograd" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
     </div>
   </section>
 </main>

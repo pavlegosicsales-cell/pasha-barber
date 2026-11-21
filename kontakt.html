@@ -106,17 +106,60 @@
     </div>
   </section>
 
-  <section class="mapsec">
+  <section class="mapsec" id="poruka">
     <div class="sec-head sec-head--center" data-reveal>
-      <div class="sec-head__title"><p class="tag">Kako do nas</p><h2 class="h2">Vojvode Stepe 232</h2></div>
-      <p class="sec-head__text">Salon je na Voždovcu. Pre dolaska zakažite termin, da vas stolica čeka.</p>
+      <div class="sec-head__title"><p class="tag">Pišite nam</p><h2 class="h2">Pošaljite nam poruku</h2></div>
+      <p class="sec-head__text">Imate pitanje o usluzi, ceni ili terminu? Pišite nam, javićemo vam se uskoro.</p>
     </div>
-    <div class="mapsec__card" data-reveal>
-      <iframe src="https://www.google.com/maps/embed?origin=mfe&amp;pb=!1m3!2m1!1sVojvode+Stepe+232,+Beograd!6i16" title="Mapa: Paša Berber, Vojvode Stepe 232, Beograd" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-      <div class="mapsec__actions">
+    <div class="msg__card" data-reveal>
+      <form class="msg" data-msgform novalidate>
+        <p class="h3 msg__title">Recite nam šta vas zanima</p>
+        <div class="fields msg__fields">
+          <label class="field" data-required>
+            <span class="field__label">Ime i prezime</span>
+            <input type="text" name="ime" autocomplete="name" placeholder="Marko Marković">
+            <span class="field__err">Upišite vaše ime.</span>
+          </label>
+          <label class="field" data-required data-type="tel">
+            <span class="field__label">Telefon</span>
+            <input type="tel" name="telefon" autocomplete="tel" inputmode="tel" placeholder="06x xxx xxxx">
+            <span class="field__err">Upišite ispravan broj telefona.</span>
+          </label>
+          <label class="field msg__wide" data-type="email">
+            <span class="field__label">Email <small>opciono</small></span>
+            <input type="email" name="email" autocomplete="email" placeholder="ime@primer.rs">
+            <span class="field__err">Proverite email adresu.</span>
+          </label>
+          <label class="field msg__wide" data-required>
+            <span class="field__label">Poruka</span>
+            <textarea name="poruka" rows="4" placeholder="Npr. koliko traje šišanje makazama?"></textarea>
+            <span class="field__err">Napišite poruku.</span>
+          </label>
+        </div>
+        <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button type="submit" class="msg__send"><span data-msg-label>Pošalji poruku</span><svg class="icon" aria-hidden="true"><use href="#i-caret"/></svg></button>
+        <p class="msg__error" role="alert"></p>
+        <div class="msg__done" role="status" aria-live="polite">
+          <div class="wizard__done-ico"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></div>
+          <p class="h3">Hvala, poruka je poslata</p>
+          <p>Javićemo vam se uskoro. Ako želite da zakažete, možete odmah na stranici <a href="rezervacije.html">Rezervacije</a>.</p>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="kmap">
+    <div class="kmap__info" data-reveal>
+      <p class="tag">Kako do nas</p>
+      <h2 class="h2">Vojvode Stepe 232</h2>
+      <p>Salon je na Voždovcu. Pre dolaska zakažite termin, da vas stolica čeka.</p>
+      <div class="kmap__actions">
         <a class="btn btn--solid" href="rezervacije.html">Zakaži termin<svg class="icon" aria-hidden="true"><use href="#i-dcaret"/></svg></a>
         <a class="link-arrow" href="https://www.google.com/maps/search/?api=1&query=Vojvode+Stepe+232+Beograd" target="_blank" rel="noopener">Otvori u Google mapama<svg class="icon" aria-hidden="true"><use href="#i-caret"/></svg></a>
       </div>
+    </div>
+    <div class="kmap__map" data-reveal>
+      <iframe src="https://www.google.com/maps/embed?origin=mfe&amp;pb=!1m3!2m1!1sVojvode+Stepe+232,+Beograd!6i16" title="Mapa: Paša Berber, Vojvode Stepe 232, Beograd" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
     </div>
   </section>
 </main>

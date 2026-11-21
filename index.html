@@ -271,6 +271,7 @@
     <div class="about__frame">
       <div class="about__media"><img class="about__img" data-fixed-bg src="images/web/stairway.jpg" alt="Stepenište salona sa svetlećim logom Paša Berber" loading="lazy"></div>
       <div class="about__grad"></div>
+      <div class="about__blur" aria-hidden="true"></div>
       <div class="about__top">
         <div class="sec-head__title" style="width:auto"><p class="tag" data-reveal>O nama</p><h2 class="h2 about__title" data-reveal style="--d:.06s">Paša Berber</h2></div>
         <p class="about__est" data-reveal style="--d:.1s">Vojvode Stepe 232</p>
@@ -301,10 +302,10 @@
   <!-- STATS -->
   <section class="section bg-dark stats" aria-label="Paša Berber u brojevima">
     <div class="stats__grid">
-      <div class="stat" data-reveal><span class="stat__num" data-count="12">12</span><span class="stat__label">Usluga u cenovniku</span></div>
-      <div class="stat" data-reveal style="--d:.06s"><span class="stat__num" data-count="12">12</span><span class="stat__label">Koraka VIP rituala</span></div>
-      <div class="stat" data-reveal style="--d:.12s"><span class="stat__num" data-count="15">15</span><span class="stat__label">Minuta pare za lice</span></div>
-      <div class="stat" data-reveal style="--d:.18s"><span class="stat__num" data-count="232">232</span><span class="stat__label">Vojvode Stepe, Voždovac</span></div>
+      <div class="stat" data-reveal><span class="stat__num"><span data-count="800">800</span><small>RSD</small></span><span class="stat__label">Početna cena usluge. VIP ritual je 6.000 RSD.</span></div>
+      <div class="stat" data-reveal style="--d:.06s"><span class="stat__num">30–45<small>min</small></span><span class="stat__label">Koliko okvirno traje jedno šišanje.</span></div>
+      <div class="stat" data-reveal style="--d:.12s"><span class="stat__num">90–120<small>min</small></span><span class="stat__label">Koliko traje VIP Pasha spa ritual, od pranja do mirisa.</span></div>
+      <div class="stat" data-reveal style="--d:.18s"><span class="stat__num"><span data-count="15">15</span><small>min</small></span><span class="stat__label">Pare za lice u VIP ritualu, pre brijanja i maske.</span></div>
     </div>
   </section>
 
@@ -349,19 +350,23 @@
   <div class="contact__box">
     <div class="contact__form-card" data-reveal>
       <form class="wizard" data-wizard novalidate>
-  <div class="wizard__progress" aria-hidden="true"><span class="wizard__count">Korak <span data-step-num>1</span> / 4</span><div class="wizard__bar"><i></i></div></div>
-  <input type="hidden" name="usluga"><input type="hidden" name="dan"><input type="hidden" name="vreme">
+  <div class="wizard__progress" aria-hidden="true"><span class="wizard__count">Korak <span data-step-num>1</span> / 5</span><div class="wizard__bar"><i></i></div></div>
+  <input type="hidden" name="kategorija"><input type="hidden" name="usluge"><input type="hidden" name="dan"><input type="hidden" name="vreme">
+  <input type="hidden" name="okvirna_cena"><input type="hidden" name="okvirno_trajanje">
+  <div class="wsum" data-wsum hidden aria-live="polite"></div>
   <div class="wizard__viewport">
-    <fieldset class="wizard__step is-active" data-step="1" data-field="usluga">
+    <fieldset class="wizard__step is-active" data-step="1" data-field="kategorija" data-multi>
       <legend class="h3 wizard__q">Šta vam je potrebno?</legend>
-      <div class="choices">
-        <button type="button" class="choice" data-name="usluga" data-value="Šišanje" aria-pressed="false"><span class="choice__check"></span><span class="choice__label">Šišanje</span><span class="choice__sub">Fade, makaze, pranje i styling</span></button>
-        <button type="button" class="choice" data-name="usluga" data-value="Brada i brijanje" aria-pressed="false"><span class="choice__check"></span><span class="choice__label">Brada i brijanje</span><span class="choice__sub">Britva, royal brijanje, farbanje</span></button>
-        <button type="button" class="choice" data-name="usluga" data-value="Tretman lica" aria-pressed="false"><span class="choice__check"></span><span class="choice__label">Tretman lica</span><span class="choice__sub">Facial spa, maska, masaža</span></button>
-        <button type="button" class="choice" data-name="usluga" data-value="VIP Pasha ritual" aria-pressed="false"><span class="choice__check"></span><span class="choice__label">VIP Pasha ritual</span><span class="choice__sub">Kompletan ritual, 6.000 RSD</span></button>
-      </div>
+      <p class="small wizard__hint">Možete izabrati više kategorija.</p>
+      <div class="choices"><button type="button" class="choice" data-name="kategorija" data-value="Kosa" aria-pressed="false" data-cat="kosa"><span class="choice__check"></span><span class="choice__label">Kosa</span><span class="choice__sub">Šišanje, fade, makaze, pranje i styling</span></button><button type="button" class="choice" data-name="kategorija" data-value="Brada" aria-pressed="false" data-cat="brada"><span class="choice__check"></span><span class="choice__label">Brada</span><span class="choice__sub">Brijanje britvom, royal brijanje, farbanje</span></button><button type="button" class="choice" data-name="kategorija" data-value="Lice i nega" aria-pressed="false" data-cat="lice"><span class="choice__check"></span><span class="choice__label">Lice i nega</span><span class="choice__sub">Facial spa, maska, masaža lica</span></button><button type="button" class="choice" data-name="kategorija" data-value="VIP Pasha spa ritual" aria-pressed="false" data-cat="vip" data-exclusive><span class="choice__check"></span><span class="choice__label">VIP Pasha spa ritual</span><span class="choice__sub">Sve u jednom: kosa, brada i nega lica</span></button></div>
     </fieldset>
-    <fieldset class="wizard__step" data-step="2" data-field="dan">
+    <fieldset class="wizard__step" data-step="2" data-field="usluge" data-multi>
+      <legend class="h3 wizard__q">Izaberite usluge</legend>
+      <p class="small wizard__hint">Označite sve što želite da uradite u istom terminu.</p>
+      <div class="svc-groups"><div class="svc-group" data-cat="kosa" hidden><p class="svc-group__title">Kosa</p><div class="choices choices--svc"><button type="button" class="choice" data-name="usluge" data-value="Muško šišanje" aria-pressed="false" data-price="3.200 RSD" data-dur="30–45 min" data-cat="kosa"><span class="choice__check"></span><span class="choice__label">Muško šišanje</span><span class="choice__sub">30–45 min · 3.200 RSD</span></button><button type="button" class="choice" data-name="usluge" data-value="Fade šišanje" aria-pressed="false" data-price="1.800 RSD" data-dur="30–45 min" data-cat="kosa"><span class="choice__check"></span><span class="choice__label">Fade šišanje</span><span class="choice__sub">30–45 min · 1.800 RSD</span></button><button type="button" class="choice" data-name="usluge" data-value="Šišanje makazama" aria-pressed="false" data-price="2.700 RSD" data-dur="35–45 min" data-cat="kosa"><span class="choice__check"></span><span class="choice__label">Šišanje makazama</span><span class="choice__sub">35–45 min · 2.700 RSD</span></button><button type="button" class="choice" data-name="usluge" data-value="Pranje i stilizovanje kose" aria-pressed="false" data-price="800 RSD" data-dur="15–20 min" data-cat="kosa"><span class="choice__check"></span><span class="choice__label">Pranje i stilizovanje kose</span><span class="choice__sub">15–20 min · 800 RSD</span></button><button type="button" class="choice" data-name="usluge" data-value="Brijanje glave" aria-pressed="false" data-price="1.800 RSD" data-dur="30 min" data-cat="kosa"><span class="choice__check"></span><span class="choice__label">Brijanje glave</span><span class="choice__sub">30 min · 1.800 RSD</span></button></div></div><div class="svc-group" data-cat="brada" hidden><p class="svc-group__title">Brada</p><div class="choices choices--svc"><button type="button" class="choice" data-name="usluge" data-value="Brijanje brade britvom" aria-pressed="false" data-price="1.600 RSD" data-dur="30 min" data-cat="brada"><span class="choice__check"></span><span class="choice__label">Brijanje brade britvom</span><span class="choice__sub">30 min · 1.600 RSD</span></button><button type="button" class="choice" data-name="usluge" data-value="Royal brijanje" aria-pressed="false" data-price="2.400 RSD" data-dur="35–45 min" data-cat="brada"><span class="choice__check"></span><span class="choice__label">Royal brijanje</span><span class="choice__sub">35–45 min · 2.400 RSD</span></button><button type="button" class="choice" data-name="usluge" data-value="Farbanje brade" aria-pressed="false" data-price="1.800 RSD" data-dur="20–30 min" data-cat="brada"><span class="choice__check"></span><span class="choice__label">Farbanje brade</span><span class="choice__sub">20–30 min · 1.800 RSD</span></button></div></div><div class="svc-group" data-cat="lice" hidden><p class="svc-group__title">Lice i nega</p><div class="choices choices--svc"><button type="button" class="choice" data-name="usluge" data-value="Facial Spa tretman lica" aria-pressed="false" data-price="2.600 RSD" data-dur="25–30 min" data-cat="lice"><span class="choice__check"></span><span class="choice__label">Facial Spa tretman lica</span><span class="choice__sub">25–30 min · 2.600 RSD</span></button><button type="button" class="choice" data-name="usluge" data-value="Maska za lice" aria-pressed="false" data-price="800 RSD" data-dur="15–20 min" data-cat="lice"><span class="choice__check"></span><span class="choice__label">Maska za lice</span><span class="choice__sub">15–20 min · 800 RSD</span></button><button type="button" class="choice" data-name="usluge" data-value="Masaža lica" aria-pressed="false" data-price="1.000 RSD" data-dur="15–20 min" data-cat="lice"><span class="choice__check"></span><span class="choice__label">Masaža lica</span><span class="choice__sub">15–20 min · 1.000 RSD</span></button></div></div><div class="svc-group" data-cat="vip" hidden><p class="svc-group__title">VIP Pasha spa ritual</p><div class="choices choices--svc"><button type="button" class="choice" data-name="usluge" data-value="VIP Pasha spa ritual" aria-pressed="false" data-price="6.000 RSD" data-dur="90–120 min" data-cat="vip"><span class="choice__check"></span><span class="choice__label">VIP Pasha spa ritual</span><span class="choice__sub">90–120 min · 6.000 RSD<span class="choice__incl">Pranje kose, šišanje i brada, 15 minuta pare za lice, maska, topli i hladni peškir, masaža lica i ramena, krema, styling i miris.</span></span></button></div></div></div>
+      <p class="wtotal" data-wtotal hidden></p>
+    </fieldset>
+    <fieldset class="wizard__step" data-step="3" data-field="dan">
       <legend class="h3 wizard__q">Kada želite da dođete?</legend>
       <div class="choices">
         <button type="button" class="choice" data-name="dan" data-value="Danas ili sutra" aria-pressed="false"><span class="choice__check"></span><span class="choice__label">Danas ili sutra</span></button>
@@ -370,7 +375,7 @@
         <button type="button" class="choice" data-name="dan" data-value="Svejedno mi je" aria-pressed="false"><span class="choice__check"></span><span class="choice__label">Svejedno mi je</span></button>
       </div>
     </fieldset>
-    <fieldset class="wizard__step" data-step="3" data-field="vreme">
+    <fieldset class="wizard__step" data-step="4" data-field="vreme">
       <legend class="h3 wizard__q">Koje doba dana vam odgovara?</legend>
       <div class="choices">
         <button type="button" class="choice" data-name="vreme" data-value="Pre podne" aria-pressed="false"><span class="choice__check"></span><span class="choice__label">Pre podne</span></button>
@@ -379,7 +384,7 @@
         <button type="button" class="choice" data-name="vreme" data-value="Svejedno mi je" aria-pressed="false"><span class="choice__check"></span><span class="choice__label">Svejedno mi je</span></button>
       </div>
     </fieldset>
-    <fieldset class="wizard__step" data-step="4">
+    <fieldset class="wizard__step" data-step="5">
       <legend class="h3 wizard__q">Vaši podaci</legend>
       <p class="small wizard__hint">Pozvaćemo vas da potvrdimo tačan termin.</p>
       <div class="fields">
@@ -415,6 +420,7 @@
     <div class="wizard__done-ico"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></div>
     <p class="h3">Hvala, zahtev je poslat</p>
     <p>Primili smo vaš zahtev za termin. Javićemo vam se uskoro da potvrdimo dan i vreme.</p>
+    <div class="wsum wsum--done" data-wsum-done></div>
   </div>
 </form>
     </div>

@@ -99,20 +99,7 @@ const ENDPOINT = '';
     window.addEventListener('resize', () => { if (window.innerWidth >= 1200) closeMenu(); });
   }
 
-  // Scroll spy (index only)
-  const spyLinks = document.querySelectorAll('.nav__links [data-spy]');
-  const spyTargets = [...spyLinks].map((l) => (l.dataset.spy === 'top' ? document.querySelector('.hero') : document.getElementById(l.dataset.spy))).filter(Boolean);
-  const onHome = !!document.querySelector('.hero');
-  if (onHome && spyTargets.length > 1 && 'IntersectionObserver' in window) {
-    const spy = new IntersectionObserver((entries) => {
-      entries.forEach((en) => {
-        if (!en.isIntersecting) return;
-        const key = en.target.classList.contains('hero') ? 'top' : en.target.id;
-        document.querySelectorAll('[data-spy]').forEach((l) => l.classList.toggle('is-active', l.dataset.spy === key));
-      });
-    }, { rootMargin: '-45% 0px -50% 0px' });
-    spyTargets.forEach((t) => spy.observe(t));
-  }
+  // Nav highlights only the current page (set in the HTML); no scroll spy.
 
   /* ---------- Page loader (honeycomb) + load-in ---------- */
   const loader = document.querySelector('.loader');
@@ -197,10 +184,10 @@ const ENDPOINT = '';
       const r = quote.getBoundingClientRect();
       if (r.bottom > 0 && r.top < vh) {
         const p = clamp(-r.top / (r.height - vh));
-        const e1 = easeOut(clamp((p + 0.12) / 0.5));
-        quoteText.style.transform = `perspective(1200px) scale(${0.6 + 0.4 * e1}) rotateX(${72 * (1 - e1)}deg)`;
-        quoteGraphic.style.transform = `rotate(${41 * (1 - easeOut(clamp(p / 0.55)))}deg)`;
-        quoteShape.style.transform = `scale(${9 * easeInOut(clamp((p - 0.42) / 0.5))})`;
+        // text: scale 0.77 -> 1, skew -9deg -> 0 ; arch: dot -> 85% wide, rises above the top
+        quoteText.style.transform = `scale(${0.77 + 0.23 * easeOut(p)}) skewX(${-9 * (1 - clamp(p / 0.9))}deg)`;
+        quoteShape.style.width = `${(0.01 + 0.84 * p) * window.innerWidth}px`;
+        quoteShape.style.height = `${Math.min(1.15, 0.02 + 3 * p) * vh}px`;
       }
     }
 
@@ -223,7 +210,7 @@ const ENDPOINT = '';
     window.addEventListener('resize', () => { sizeFixedBgs(); requestScenes(); });
     window.addEventListener('load', () => { sizeFixedBgs(); requestScenes(); });
   } else {
-    if (quoteText) quoteText.style.transform = 'none';
+    if (quoteText) { quoteText.style.transform = 'none'; quoteShape.style.width = '85vw'; quoteShape.style.height = '115vh'; }
     if (tickImg) { tickImg.style.transform = 'none'; tickBand.style.transform = 'none'; }
   }
 
@@ -343,17 +330,29 @@ const ENDPOINT = '';
     menuCats.forEach((c) => mio.observe(c));
   }
 
-  /* ---------- In-view videos (sub-pages): play only while on screen ---------- */
+  /* ---------- In-view videos (sub-pages): play only while on screen ----------
+     Safety net: if a clip stalls, ends or gets paused by the browser while it is
+     visible, it is restarted, so it never freezes mid-loop. */
   const inviewVids = [...document.querySelectorAll('video[data-inview]')];
   if (inviewVids.length && !reduceMotion && 'IntersectionObserver' in window) {
+    const visible = new WeakSet();
+    const kick = (v) => { if (!visible.has(v) || document.hidden) return; const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); };
+    inviewVids.forEach((v) => {
+      v.muted = true; v.playsInline = true;
+      v.addEventListener('ended', () => { v.currentTime = 0; kick(v); });
+      v.addEventListener('pause', () => { if (visible.has(v)) setTimeout(() => kick(v), 250); });
+      v.addEventListener('stalled', () => setTimeout(() => kick(v), 600));
+      v.addEventListener('waiting', () => setTimeout(() => kick(v), 1200));
+    });
     const vio = new IntersectionObserver((entries) => {
       entries.forEach((en) => {
         const v = en.target;
-        if (en.isIntersecting) { v.preload = 'auto'; const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); }
-        else v.pause();
+        if (en.isIntersecting) { visible.add(v); if (v.preload !== 'auto') v.preload = 'auto'; kick(v); }
+        else { visible.delete(v); v.pause(); }
       });
-    }, { rootMargin: '120px 0px' });
+    }, { threshold: 0.15 });
     inviewVids.forEach((v) => vio.observe(v));
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) inviewVids.forEach(kick); });
   }
 
   /* ---------- Stats count-up ---------- */
@@ -414,18 +413,33 @@ const ENDPOINT = '';
     const track = root.querySelector('.slides__track');
     const slides = [...root.querySelectorAll('.slide')];
     const dots = [...root.querySelectorAll('.slides__dot')];
-    let i = 0; let timer = null; const DELAY = 5500;
+    let i = 0; let timer = null; let inView = false; const DELAY = 7000; const FIRST = 9000;
     const go = (n) => {
       i = (n + slides.length) % slides.length;
       track.style.transform = `translate3d(${-i * 100}%, 0, 0)`;
       dots.forEach((d, k) => d.classList.toggle('is-active', k === i));
       slides.forEach((s, k) => s.setAttribute('aria-hidden', k === i ? 'false' : 'true'));
     };
-    const play = () => { stop(); if (!reduceMotion) timer = setInterval(() => go(i + 1), DELAY); };
-    const stop = () => { if (timer) clearInterval(timer); timer = null; };
+    // Autoplay only while on screen; every (re)start waits a full delay before the next slide
+    const play = (first = DELAY) => {
+      stop(); if (reduceMotion || !inView) return;
+      const tick = () => { go(i + 1); timer = setTimeout(tick, DELAY); };
+      timer = setTimeout(tick, first);
+    };
+    const stop = () => { if (timer) clearTimeout(timer); timer = null; };
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([en]) => { inView = en.isIntersecting; if (inView) play(FIRST); else stop(); }, { threshold: 0.5 }).observe(root);
+    } else { inView = true; }
+    // Arriving from "Pogledaj VIP ritual" (or any #vip link): start on the VIP slide and hold it
+    const section = root.closest('[id]');
+    if (section) document.addEventListener('click', (e) => {
+      const a = e.target.closest(`a[href$="#${section.id}"]`);
+      if (a) { go(0); play(FIRST); }
+    });
+    if (section && window.location.hash === `#${section.id}`) go(0);
     dots.forEach((d, k) => d.addEventListener('click', () => { go(k); play(); }));
     root.addEventListener('mouseenter', stop);
-    root.addEventListener('mouseleave', play);
+    root.addEventListener('mouseleave', () => play());
     document.addEventListener('visibilitychange', () => (document.hidden ? stop() : play()));
 
     // swipe / drag
@@ -451,7 +465,7 @@ const ENDPOINT = '';
     root.addEventListener('pointerup', end);
     root.addEventListener('pointercancel', end);
     root.addEventListener('pointerleave', end);
-    go(0); play();
+    go(0);
   });
 
   /* ---------- Service card tab: store natural width so hover can animate it to 100% ---------- */
@@ -484,6 +498,88 @@ const ENDPOINT = '';
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fit(); sizeFixedBgs(); if (lenis) lenis.resize(); });
   }
 
+  /* ---------- FAQ (Rezervacije): smooth open/close, keeps smooth scroll in sync ---------- */
+  document.querySelectorAll('[data-qa]').forEach((item) => {
+    const btn = item.querySelector('.qa__btn');
+    btn.addEventListener('click', () => {
+      const open = !item.classList.contains('is-open');
+      item.classList.toggle('is-open', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (lenis) setTimeout(() => lenis.resize(), 600);
+    });
+  });
+
+  /* ---------- Kontakt: message form ---------- */
+  document.querySelectorAll('[data-msgform]').forEach((form) => {
+    const fields = [...form.querySelectorAll('.field')];
+    const btn = form.querySelector('.msg__send');
+    const label = form.querySelector('[data-msg-label]');
+    const err = form.querySelector('.msg__error');
+    const check = (f) => {
+      const el = f.querySelector('input, textarea'); const v = el.value.trim(); let ok = true;
+      if (f.hasAttribute('data-required') && !v) ok = false;
+      if (ok && v && f.dataset.type === 'tel') ok = v.replace(/\D/g, '').length >= 8;
+      if (ok && v && f.dataset.type === 'email') ok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+      f.classList.toggle('has-error', !ok); return ok;
+    };
+    fields.forEach((f) => {
+      const el = f.querySelector('input, textarea');
+      el.addEventListener('input', () => { if (f.classList.contains('has-error')) check(f); });
+      el.addEventListener('blur', () => { if (el.value.trim()) check(f); });
+    });
+    let sending = false;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (sending) return;
+      const res = fields.map(check);
+      if (res.includes(false)) { fields[res.indexOf(false)].querySelector('input, textarea').focus({ preventScroll: true }); return; }
+      if (form.querySelector('.hp').value) { form.classList.add('is-done'); return; }
+      sending = true; btn.classList.add('is-loading'); label.textContent = 'Šaljem...'; err.classList.remove('is-on');
+      const data = new URLSearchParams(new FormData(form));
+      data.delete('website'); data.append('tip', 'Poruka sa sajta'); data.append('stranica', document.title); data.append('vreme_slanja', new Date().toISOString());
+      try {
+        if (!ENDPOINT) { console.warn('[poruka] ENDPOINT is empty. Message not sent:', Object.fromEntries(data)); await new Promise((r) => setTimeout(r, 700)); }
+        else { await fetch(ENDPOINT, { method: 'POST', mode: 'no-cors', body: data }); }
+        form.classList.add('is-done');
+        if (lenis) setTimeout(() => lenis.resize(), 100);
+      } catch (x) {
+        err.textContent = 'Slanje nije uspelo. Proverite internet vezu i pokušajte ponovo, ili nas pozovite.'; err.classList.add('is-on');
+      } finally { sending = false; btn.classList.remove('is-loading'); label.textContent = 'Pošalji poruku'; }
+    });
+  });
+
+  /* ---------- Custom cursor (clipstercuts.webflow.io) ---------- */
+  const fineQuery = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 992px)');
+  if (fineQuery.matches) {
+    const cur = document.createElement('div');
+    cur.className = 'ccursor is-out';
+    cur.setAttribute('aria-hidden', 'true');
+    cur.innerHTML = '<div class="ccursor__item"><div class="ccursor__dot"></div><div class="ccursor__ring"></div></div>';
+    document.body.appendChild(cur);
+    doc.classList.add('has-ccursor');
+    const item = cur.firstElementChild;
+    const LINKS = 'a, button, [role="button"], label, .choice, .mrow, .price, .svc, .pkg, .crew, .marquee__item, .acc__btn, .qa__btn, .slides__dot, input[type="submit"]';
+    const K = reduceMotion ? 1 : 0.22; // follow smoothing
+    let tx = -100; let ty = -100; let cx = tx; let cy = ty; let running = false; let seen = false;
+    const loop = () => {
+      cx += (tx - cx) * K; cy += (ty - cy) * K;
+      if (Math.abs(tx - cx) < 0.1 && Math.abs(ty - cy) < 0.1) { cx = tx; cy = ty; }
+      item.style.transform = `translate3d(${cx - 5}px, ${cy - 5}px, 0)`;
+      if (cx !== tx || cy !== ty) requestAnimationFrame(loop); else running = false;
+    };
+    window.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      tx = e.clientX; ty = e.clientY;
+      if (!seen) { seen = true; cx = tx; cy = ty; }
+      cur.classList.remove('is-out');
+      if (!running) { running = true; requestAnimationFrame(loop); }
+    }, { passive: true });
+    document.addEventListener('pointerover', (e) => { doc.classList.toggle('ccursor-link', !!e.target.closest(LINKS)); });
+    document.documentElement.addEventListener('mouseleave', () => cur.classList.add('is-out'));
+    document.addEventListener('mouseenter', () => cur.classList.remove('is-out'));
+    window.addEventListener('blur', () => cur.classList.add('is-out'));
+  }
+
   /* ---------- Booking wizard ---------- */
   document.querySelectorAll('[data-wizard]').forEach(initWizard);
 
@@ -496,11 +592,83 @@ const ENDPOINT = '';
     const stepNum = form.querySelector('[data-step-num]');
     const bar = form.querySelector('.wizard__bar i');
     const errBox = form.querySelector('.wizard__error');
+    const sum = form.querySelector('[data-wsum]');
+    const sumDone = form.querySelector('[data-wsum-done]');
+    const totalEl = form.querySelector('[data-wtotal]');
+    const groups = [...form.querySelectorAll('.svc-group')];
     const total = steps.length;
     let cur = 0; let advanceTimer = null; let sending = false;
 
+    const hidden = (name) => form.querySelector(`input[type="hidden"][name="${name}"]`);
     const isChoiceStep = (s) => !!s.dataset.field;
-    const valueOf = (s) => form.querySelector(`input[type="hidden"][name="${s.dataset.field}"]`).value;
+    const isMulti = (s) => s.hasAttribute('data-multi');
+    const valueOf = (s) => hidden(s.dataset.field).value;
+    const selected = (name) => [...form.querySelectorAll(`.choice[data-name="${name}"].is-selected`)];
+    const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+    // "1.800 RSD" -> 1800, "30–45 min" -> [30, 45]
+    const price = (t) => parseInt(String(t).replace(/\D/g, ''), 10) || 0;
+    const dur = (t) => { const n = (String(t).match(/\d+/g) || []).map(Number); return n.length ? [n[0], n[n.length - 1]] : [0, 0]; };
+    const rsd = (n) => n.toLocaleString('de-DE') + ' RSD';
+    const mins = (a, b) => (a === b ? `${a} min` : `${a}–${b} min`);
+
+    function totals() {
+      const svcs = selected('usluge');
+      if (!svcs.length) return null;
+      let p = 0; let lo = 0; let hi = 0;
+      svcs.forEach((s) => { p += price(s.dataset.price); const [a, b] = dur(s.dataset.dur); lo += a; hi += b; });
+      return { price: rsd(p), time: mins(lo, hi) };
+    }
+
+    function syncHidden(name) { hidden(name).value = selected(name).map((c) => c.dataset.value).join(', '); }
+
+    // Step 2 only shows the services of the chosen categories
+    function syncGroups() {
+      const cats = selected('kategorija').map((c) => c.dataset.cat);
+      groups.forEach((g) => {
+        const on = cats.includes(g.dataset.cat);
+        g.hidden = !on;
+        if (!on) g.querySelectorAll('.choice.is-selected').forEach((c) => setSel(c, false));
+      });
+      const vip = form.querySelector('.svc-group[data-cat="vip"] .choice');
+      if (vip && cats.includes('vip')) setSel(vip, true);
+      syncHidden('usluge');
+      syncTotals();
+    }
+
+    function syncTotals() {
+      const t = totals();
+      hidden('okvirna_cena').value = t ? t.price : '';
+      hidden('okvirno_trajanje').value = t ? t.time : '';
+      if (totalEl) {
+        totalEl.hidden = !t;
+        if (t) totalEl.innerHTML = `<span>Okvirno ukupno</span><strong>${t.price}</strong><em>${t.time}</em>`;
+      }
+    }
+
+    // "Vaš izbor": everything chosen in the earlier steps, each with a way back
+    function summaryRows(upTo) {
+      const rows = [];
+      const t = totals();
+      if (upTo > 0) rows.push(['Kategorija', hidden('kategorija').value, 0]);
+      if (upTo > 1) rows.push(['Usluge', hidden('usluge').value, 1]);
+      if (upTo > 1 && t) rows.push(['Okvirno', `${t.price} · ${t.time}`, null]);
+      if (upTo > 2) rows.push(['Dan', hidden('dan').value, 2]);
+      if (upTo > 3) rows.push(['Doba dana', hidden('vreme').value, 3]);
+      return rows.filter((r) => r[1]);
+    }
+    const rowHtml = (rows, edit) => rows.map(([l, v, go]) => `<div class="wsum__row"><span class="wsum__label">${l}</span><span class="wsum__val">${esc(v)}</span>${edit && go !== null ? `<button type="button" class="wsum__edit" data-goto="${go}">Izmeni</button>` : ''}</div>`).join('');
+
+    function renderSummary() {
+      if (!sum) return;
+      const rows = summaryRows(cur);
+      sum.hidden = !rows.length;
+      sum.innerHTML = rows.length ? `<p class="wsum__title">Vaš izbor</p>${rowHtml(rows, true)}` : '';
+    }
+    if (sum) sum.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-goto]');
+      if (b) { clearTimeout(advanceTimer); show(+b.dataset.goto, -1); }
+    });
 
     function updateUI() {
       const s = steps[cur];
@@ -514,6 +682,7 @@ const ENDPOINT = '';
         next.disabled = false;
         nextLabel.textContent = 'Pošalji zahtev';
       }
+      renderSummary();
     }
 
     function show(n, dir) {
@@ -532,22 +701,38 @@ const ENDPOINT = '';
       setTimeout(clear, 650);
       errBox.classList.remove('is-on');
       updateUI();
-      const focusEl = s.querySelector('.choice.is-selected') || s.querySelector('.choice') || s.querySelector('input:not([type="hidden"]):not(.hp)');
+      const focusEl = s.querySelector('.choice.is-selected') || s.querySelector('.svc-group:not([hidden]) .choice, .choices > .choice') || s.querySelector('input:not([type="hidden"]):not(.hp)');
       if (focusEl && dir !== 0) setTimeout(() => focusEl.focus({ preventScroll: true }), 120);
       if (lenis) setTimeout(() => lenis.resize(), 650);
     }
 
-    // choice cards: select + auto-advance
+    function setSel(c, on) { c.classList.toggle('is-selected', on); c.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+
+    // Choice cards: multi steps toggle (VIP excludes the rest), single steps select + auto-advance
     form.querySelectorAll('.choice').forEach((btn) => {
+      const step = btn.closest('.wizard__step');
+      if (isMulti(step)) btn.classList.add('choice--multi');
       btn.addEventListener('click', () => {
-        const step = btn.closest('.wizard__step');
-        step.querySelectorAll('.choice').forEach((c) => { c.classList.remove('is-selected'); c.setAttribute('aria-pressed', 'false'); });
-        btn.classList.add('is-selected');
-        btn.setAttribute('aria-pressed', 'true');
-        form.querySelector(`input[type="hidden"][name="${btn.dataset.name}"]`).value = btn.dataset.value;
-        updateUI();
-        clearTimeout(advanceTimer);
-        advanceTimer = setTimeout(() => show(steps.indexOf(step) + 1, 1), 320);
+        const name = btn.dataset.name;
+        if (isMulti(step)) {
+          const on = !btn.classList.contains('is-selected');
+          if (name === 'kategorija' && on) {
+            step.querySelectorAll('.choice').forEach((c) => {
+              if (c !== btn && (btn.hasAttribute('data-exclusive') || c.hasAttribute('data-exclusive'))) setSel(c, false);
+            });
+          }
+          setSel(btn, on);
+          syncHidden(name);
+          if (name === 'kategorija') syncGroups(); else syncTotals();
+          updateUI();
+        } else {
+          step.querySelectorAll('.choice').forEach((c) => setSel(c, false));
+          setSel(btn, true);
+          hidden(name).value = btn.dataset.value;
+          updateUI();
+          clearTimeout(advanceTimer);
+          advanceTimer = setTimeout(() => show(steps.indexOf(step) + 1, 1), 320);
+        }
       });
     });
 
@@ -557,6 +742,27 @@ const ENDPOINT = '';
       if (cur < total - 1) { if (!next.disabled) show(cur + 1, 1); } else { submit(); }
     });
     form.addEventListener('submit', (e) => { e.preventDefault(); if (cur === total - 1) submit(); });
+
+    // Deep link from service buttons: rezervacije.html?usluga=Royal%20brijanje
+    const params = new URLSearchParams(window.location.search);
+    const wantedCat = params.get('kategorija');
+    if (wantedCat && !params.get('usluga')) {
+      const cat = form.querySelector(`.choice[data-name="kategorija"][data-cat="${wantedCat}"]`);
+      if (cat) {
+        setSel(cat, true); syncHidden('kategorija'); syncGroups();
+        steps[0].classList.remove('is-active'); cur = 1; steps[1].classList.add('is-active');
+      }
+    }
+    const wanted = params.get('usluga');
+    if (wanted) {
+      const svc = [...form.querySelectorAll('.choice[data-name="usluge"]')].find((c) => c.dataset.value === wanted);
+      const cat = svc && form.querySelector(`.choice[data-name="kategorija"][data-cat="${svc.dataset.cat}"]`);
+      if (svc && cat) {
+        setSel(cat, true); syncHidden('kategorija'); syncGroups();
+        setSel(svc, true); syncHidden('usluge'); syncTotals();
+        steps[0].classList.remove('is-active'); cur = 1; steps[1].classList.add('is-active');
+      }
+    }
 
     // validation
     const fields = [...form.querySelectorAll('.field')];
@@ -618,10 +824,12 @@ const ENDPOINT = '';
     }
 
     function done() {
+      if (sumDone) sumDone.innerHTML = rowHtml(summaryRows(total), false);
+      if (sum) sum.hidden = true;
       form.classList.add('is-done');
       if (lenis) setTimeout(() => lenis.resize(), 100);
       const r = form.getBoundingClientRect();
-      if (r.top < NAV_OFFSET || r.top > window.innerHeight * 0.6) scrollToTarget(form.closest('.contact__form-card') || form);
+      if (r.top < NAV_OFFSET || r.top > window.innerHeight * 0.6) scrollToTarget(form.closest('.contact__form-card, .book__card') || form);
     }
 
     updateUI();

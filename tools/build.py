@@ -194,25 +194,60 @@ SCRIPTS = '''<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></sc
 '''
 
 # ---------- Wizard ----------
-def choice(name, value, sub=""):
+# Every service from the client's price list (PDF), grouped by category.
+# Step 1 picks categories (multi, VIP is exclusive), step 2 picks the services
+# from those categories (multi), then day, time of day and contact details.
+WIZ_CATS = [
+    ("kosa", "Kosa", "Šišanje, fade, makaze, pranje i styling"),
+    ("brada", "Brada", "Brijanje britvom, royal brijanje, farbanje"),
+    ("lice", "Lice i nega", "Facial spa, maska, masaža lica"),
+    ("vip", "VIP Pasha spa ritual", "Sve u jednom: kosa, brada i nega lica"),
+]
+WIZ_SERVICES = {
+    "kosa": [("Muško šišanje", "30–45 min", "3.200 RSD"), ("Fade šišanje", "30–45 min", "1.800 RSD"),
+             ("Šišanje makazama", "35–45 min", "2.700 RSD"), ("Pranje i stilizovanje kose", "15–20 min", "800 RSD"),
+             ("Brijanje glave", "30 min", "1.800 RSD")],
+    "brada": [("Brijanje brade britvom", "30 min", "1.600 RSD"), ("Royal brijanje", "35–45 min", "2.400 RSD"),
+              ("Farbanje brade", "20–30 min", "1.800 RSD")],
+    "lice": [("Facial Spa tretman lica", "25–30 min", "2.600 RSD"), ("Maska za lice", "15–20 min", "800 RSD"),
+             ("Masaža lica", "15–20 min", "1.000 RSD")],
+    "vip": [("VIP Pasha spa ritual", "90–120 min", "6.000 RSD")],
+}
+VIP_INCLUDES = "Pranje kose, šišanje i brada, 15 minuta pare za lice, maska, topli i hladni peškir, masaža lica i ramena, krema, styling i miris."
+
+def choice(name, value, sub="", extra=""):
     s = f'<span class="choice__sub">{sub}</span>' if sub else ""
-    return f'<button type="button" class="choice" data-name="{name}" data-value="{value}" aria-pressed="false"><span class="choice__check"></span><span class="choice__label">{value}</span>{s}</button>'
+    return (f'<button type="button" class="choice" data-name="{name}" data-value="{value}" aria-pressed="false"{extra}>'
+            f'<span class="choice__check"></span><span class="choice__label">{value}</span>{s}</button>')
 
 def wizard():
+    cats = "".join(choice("kategorija", label, sub, f' data-cat="{cid}"' + (' data-exclusive' if cid == "vip" else ""))
+                   for cid, label, sub in WIZ_CATS)
+    groups = ""
+    for cid, label, _sub in WIZ_CATS:
+        opts = ""
+        for name, dur, price in WIZ_SERVICES[cid]:
+            sub = f'{dur} · {price}' + (f'<span class="choice__incl">{VIP_INCLUDES}</span>' if cid == "vip" else "")
+            opts += choice("usluge", name, sub, f' data-price="{price}" data-dur="{dur}" data-cat="{cid}"')
+        groups += f'<div class="svc-group" data-cat="{cid}" hidden><p class="svc-group__title">{label}</p><div class="choices choices--svc">{opts}</div></div>'
     return f'''<form class="wizard" data-wizard novalidate>
-  <div class="wizard__progress" aria-hidden="true"><span class="wizard__count">Korak <span data-step-num>1</span> / 4</span><div class="wizard__bar"><i></i></div></div>
-  <input type="hidden" name="usluga"><input type="hidden" name="dan"><input type="hidden" name="vreme">
+  <div class="wizard__progress" aria-hidden="true"><span class="wizard__count">Korak <span data-step-num>1</span> / 5</span><div class="wizard__bar"><i></i></div></div>
+  <input type="hidden" name="kategorija"><input type="hidden" name="usluge"><input type="hidden" name="dan"><input type="hidden" name="vreme">
+  <input type="hidden" name="okvirna_cena"><input type="hidden" name="okvirno_trajanje">
+  <div class="wsum" data-wsum hidden aria-live="polite"></div>
   <div class="wizard__viewport">
-    <fieldset class="wizard__step is-active" data-step="1" data-field="usluga">
+    <fieldset class="wizard__step is-active" data-step="1" data-field="kategorija" data-multi>
       <legend class="h3 wizard__q">Šta vam je potrebno?</legend>
-      <div class="choices">
-        {choice("usluga", "Šišanje", "Fade, makaze, pranje i styling")}
-        {choice("usluga", "Brada i brijanje", "Britva, royal brijanje, farbanje")}
-        {choice("usluga", "Tretman lica", "Facial spa, maska, masaža")}
-        {choice("usluga", "VIP Pasha ritual", "Kompletan ritual, 6.000 RSD")}
-      </div>
+      <p class="small wizard__hint">Možete izabrati više kategorija.</p>
+      <div class="choices">{cats}</div>
     </fieldset>
-    <fieldset class="wizard__step" data-step="2" data-field="dan">
+    <fieldset class="wizard__step" data-step="2" data-field="usluge" data-multi>
+      <legend class="h3 wizard__q">Izaberite usluge</legend>
+      <p class="small wizard__hint">Označite sve što želite da uradite u istom terminu.</p>
+      <div class="svc-groups">{groups}</div>
+      <p class="wtotal" data-wtotal hidden></p>
+    </fieldset>
+    <fieldset class="wizard__step" data-step="3" data-field="dan">
       <legend class="h3 wizard__q">Kada želite da dođete?</legend>
       <div class="choices">
         {choice("dan", "Danas ili sutra")}
@@ -221,7 +256,7 @@ def wizard():
         {choice("dan", "Svejedno mi je")}
       </div>
     </fieldset>
-    <fieldset class="wizard__step" data-step="3" data-field="vreme">
+    <fieldset class="wizard__step" data-step="4" data-field="vreme">
       <legend class="h3 wizard__q">Koje doba dana vam odgovara?</legend>
       <div class="choices">
         {choice("vreme", "Pre podne")}
@@ -230,7 +265,7 @@ def wizard():
         {choice("vreme", "Svejedno mi je")}
       </div>
     </fieldset>
-    <fieldset class="wizard__step" data-step="4">
+    <fieldset class="wizard__step" data-step="5">
       <legend class="h3 wizard__q">Vaši podaci</legend>
       <p class="small wizard__hint">Pozvaćemo vas da potvrdimo tačan termin.</p>
       <div class="fields">
@@ -266,6 +301,7 @@ def wizard():
     <div class="wizard__done-ico">{ic("check")}</div>
     <p class="h3">Hvala, zahtev je poslat</p>
     <p>Primili smo vaš zahtev za termin. Javićemo vam se uskoro da potvrdimo dan i vreme.</p>
+    <div class="wsum wsum--done" data-wsum-done></div>
   </div>
 </form>'''
 
@@ -572,6 +608,7 @@ def build_index():
     <div class="about__frame">
       <div class="about__media"><img class="about__img" data-fixed-bg src="images/web/stairway.jpg" alt="Stepenište salona sa svetlećim logom Paša Berber" loading="lazy"></div>
       <div class="about__grad"></div>
+      <div class="about__blur" aria-hidden="true"></div>
       <div class="about__top">
         <div class="sec-head__title" style="width:auto"><p class="tag" data-reveal>O nama</p><h2 class="h2 about__title" data-reveal style="--d:.06s">Paša Berber</h2></div>
         <p class="about__est" data-reveal style="--d:.1s">Vojvode Stepe 232</p>
@@ -602,10 +639,10 @@ def build_index():
   <!-- STATS -->
   <section class="section bg-dark stats" aria-label="Paša Berber u brojevima">
     <div class="stats__grid">
-      <div class="stat" data-reveal><span class="stat__num" data-count="12">12</span><span class="stat__label">Usluga u cenovniku</span></div>
-      <div class="stat" data-reveal style="--d:.06s"><span class="stat__num" data-count="12">12</span><span class="stat__label">Koraka VIP rituala</span></div>
-      <div class="stat" data-reveal style="--d:.12s"><span class="stat__num" data-count="15">15</span><span class="stat__label">Minuta pare za lice</span></div>
-      <div class="stat" data-reveal style="--d:.18s"><span class="stat__num" data-count="232">232</span><span class="stat__label">Vojvode Stepe, Voždovac</span></div>
+      <div class="stat" data-reveal><span class="stat__num"><span data-count="800">800</span><small>RSD</small></span><span class="stat__label">Početna cena usluge. VIP ritual je 6.000 RSD.</span></div>
+      <div class="stat" data-reveal style="--d:.06s"><span class="stat__num">30–45<small>min</small></span><span class="stat__label">Koliko okvirno traje jedno šišanje.</span></div>
+      <div class="stat" data-reveal style="--d:.12s"><span class="stat__num">90–120<small>min</small></span><span class="stat__label">Koliko traje VIP Pasha spa ritual, od pranja do mirisa.</span></div>
+      <div class="stat" data-reveal style="--d:.18s"><span class="stat__num"><span data-count="15">15</span><small>min</small></span><span class="stat__label">Pare za lice u VIP ritualu, pre brijanja i maske.</span></div>
     </div>
   </section>
 

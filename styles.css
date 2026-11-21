@@ -135,13 +135,12 @@ ul { list-style: none; }
   font-family: var(--f-display); font-size: 20px; letter-spacing: 0.04em; line-height: 1.2;
   text-transform: uppercase; color: var(--light);
   white-space: nowrap; min-height: 44px;
-  transition: gap 0.4s var(--ease-out), padding 0.4s var(--ease-out), background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+  transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease;
 }
 .btn .icon { font-size: 20px; }
 @media (min-width: 1200px) {
   .btn { padding: 15px 20px; }
   .btn .icon { font-size: 19px; }
-  .btn:hover { gap: 14px; padding: 15px 16px 15px 20px; }
 }
 .btn--dark { color: var(--ink); border-color: var(--bg-2); }
 .btn--solid { background: var(--gold); border-color: var(--gold); color: var(--ink); }
@@ -153,10 +152,10 @@ ul { list-style: none; }
   display: inline-flex; align-items: center; gap: 2px;
   font-family: var(--f-display); font-size: 20px; letter-spacing: 0.04em; text-transform: uppercase;
   color: var(--gold); min-height: 44px;
-  transition: gap 0.35s var(--ease-out);
+  transition: color 0.3s ease;
 }
 .link-arrow .icon { font-size: 22px; }
-.link-arrow:hover { gap: 11px; }
+
 
 /* ---------- Reveal on scroll (inspo: translateY(100px), perspective 1200) ---------- */
 /* Uses a CSS animation (not a transition) so it never overrides an element's own hover transitions */
@@ -380,10 +379,10 @@ a.kmenu__meta { font-family: var(--f-display); font-size: 22px; letter-spacing: 
 .walk__btn {
   display: inline-flex; align-items: center; gap: 12px; min-height: 44px;
   font-family: var(--f-display); font-size: 18px; letter-spacing: 0.04em; line-height: 1; text-transform: uppercase; color: var(--light);
-  transition: color 0.3s ease, gap 0.4s var(--ease-out);
+  transition: color 0.3s ease;
 }
 .walk__btn-ico { width: 0.8em; height: 0.8em; flex: none; transition: transform 0.45s var(--ease-out); }
-.walk__btn:hover { color: var(--gold); gap: 16px; }
+.walk__btn:hover { color: var(--gold); }
 .walk__btn:hover .walk__btn-ico { transform: rotate(45deg); }
 .walk__sub, .walk__btn { will-change: transform, opacity; }
 @media (min-width: 480px) {
@@ -478,7 +477,12 @@ html.walk-static .walk__section { position: relative; height: auto; min-height: 
 .pricing { display: flex; flex-direction: column; align-items: center; gap: 72px; }
 .pricing__cols { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: var(--max); }
 .pricing__list { display: flex; flex-direction: column; gap: 10px; flex: 1 1 0; }
-.price { display: flex; flex-direction: column; gap: 7px; padding: 10px 0; transition: padding 0.45s var(--ease-out); cursor: default; }
+/* Hover from clipstercuts.webflow.io: a light fill wipes in from the top (450ms ease),
+   text turns dark, the rule darkens, the row gains 16px side padding. */
+.price { position: relative; isolation: isolate; display: flex; flex-direction: column; gap: 7px; padding: 10px 0; transition: padding 0.45s ease; cursor: default; }
+.price::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 0; z-index: -1; background: var(--light); transition: height 0.45s ease; }
+.price__name, .price__val, .price__desc { transition: color 0.45s ease; }
+.price__rule { transition: background-color 0.45s ease; }
 .price__row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .price__name { white-space: nowrap; }
 .price__rule { flex: 0.9 1 0; height: 2px; background: var(--white-80); min-width: 24px; }
@@ -490,7 +494,6 @@ html.walk-static .walk__section { position: relative; height: auto; min-height: 
 }
 @media (min-width: 1200px) {
   .pricing__cols { flex-direction: row; gap: 72px; }
-  .price:hover { padding: 10px 20px; }
 }
 
 /* ==========================================================================
@@ -639,6 +642,14 @@ html.walk-static .walk__section { position: relative; height: auto; min-height: 
   object-fit: cover; filter: brightness(0.73) grayscale(0.27); will-change: transform;
 }
 .about__grad { position: absolute; left: 0; right: 0; bottom: 0; height: 844px; background: linear-gradient(rgba(0, 0, 0, 0) 26%, #000 69%); }
+/* Progressive blur over the bottom of the photo: stronger at the bottom, fades out upward,
+   so the columns, signature and button read cleanly. Painted below the text (DOM order). */
+.about__blur {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 62%; pointer-events: none;
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 45%, transparent 100%); mask-image: linear-gradient(to top, #000 0%, #000 45%, transparent 100%);
+  background: linear-gradient(to top, rgba(10, 10, 10, 0.55), rgba(10, 10, 10, 0));
+}
 .about__top, .about__texts { position: relative; width: 100%; max-width: var(--max); }
 .about__texts { z-index: 2; }
 /* Invert effect: .about__top must not be a stacking context (no z-index / transform),
@@ -677,23 +688,26 @@ html.walk-static .walk__section { position: relative; height: auto; min-height: 
     position: sticky; top: 0; height: 100vh; overflow: hidden; z-index: 1;
     display: flex; align-items: center; justify-content: center; background: var(--light); color: var(--ink);
   }
+  /* Inspo choreography: one-line quote that straightens (skew) and grows, a cream
+     arch with mix-blend difference rising from a dot at the bottom and widening to
+     85% of the screen, inverting everything it covers. Icon stays put. */
   .quote__text {
-    display: flex; flex-direction: column; align-items: center; gap: 30px; padding: 0 50px; width: 100%; text-align: center;
-    transform: perspective(1200px) scale(0.6) rotateX(72deg); will-change: transform;
+    position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 18px;
+    width: 100%; padding: 0 2vw; margin-top: -10vh; text-align: center;
+    transform: scale(0.77) skewX(-9deg); transform-origin: 50% 50%; will-change: transform;
   }
-  .quote__text blockquote { font-family: var(--f-display); font-size: 56px; line-height: 1; text-transform: uppercase; max-width: 1100px; text-wrap: balance; }
-  .quote__text blockquote em { font-style: normal; display: inline-block; transform: skewX(-10deg); }
-  .quote__text cite { font-style: normal; }
-  .quote__graphic { position: absolute; left: calc(50% - 113.5px); bottom: 0; width: 227px; height: 227px; display: flex; align-items: center; justify-content: center; z-index: 1; transform: rotate(41deg); will-change: transform; }
-  .quote__graphic svg { width: 124px; height: 124px; fill: var(--ink); }
+  .quote__text blockquote { font-family: var(--f-display); font-size: 4.55vw; line-height: 1; letter-spacing: -0.005em; text-transform: uppercase; white-space: nowrap; }
+  .quote__text blockquote em { font-style: normal; }
+  .quote__text cite { font-family: var(--f-body); font-style: normal; font-size: 11px; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; }
+  .quote__graphic { position: absolute; left: 50%; bottom: 12vh; z-index: 1; width: 84px; height: 84px; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; }
+  .quote__graphic svg { width: 76px; height: 76px; fill: var(--ink); }
   .quote__shape {
-    position: absolute; left: calc(50% - 163.5px); bottom: -484px; width: 327px; height: 1029px; border-radius: 219px;
-    background: var(--light); mix-blend-mode: difference; z-index: 2; transform: scale(0); will-change: transform; pointer-events: none;
+    position: absolute; left: 50%; bottom: 0; z-index: 2; width: 1vw; height: 2vh; transform: translateX(-50%);
+    border-radius: 9999px 9999px 0 0; background: var(--light); mix-blend-mode: difference; pointer-events: none;
   }
 }
 @media (min-width: 1200px) {
   .quote { height: 210vh; }
-  .quote__text blockquote { font-size: 83px; }
 }
 
 /* ==========================================================================
@@ -724,6 +738,8 @@ html.walk-static .walk__section { position: relative; height: auto; min-height: 
   .stat__num { font-size: 120px; }
 }
 @media (min-width: 1440px) { .stat__num { font-size: 137px; } }
+.stat__num { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; font-size: clamp(72px, 7.4vw, 120px); }
+.stat__num small { font-family: var(--f-body); font-size: 15px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); }
 
 /* ==========================================================================
    TEXT TICKER (sticky scene, desktop + tablet only)
@@ -843,6 +859,34 @@ html.walk-static .walk__section { position: relative; height: auto; min-height: 
 .choice__check { position: absolute; top: 14px; right: 14px; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--line-2); transition: background-color 0.3s ease, border-color 0.3s ease; }
 .choice.is-selected .choice__check { background: var(--gold); border-color: var(--gold); box-shadow: inset 0 0 0 3px var(--bg-2); }
 .choice:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.choice { padding-right: 44px; }
+/* Multi-select cards use a square tick box instead of a radio dot */
+.choice--multi .choice__check { border-radius: 4px; }
+.choice--multi.is-selected .choice__check { box-shadow: none; background: var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%230a0a0a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 12px no-repeat; }
+.choice__incl { display: block; margin-top: 6px; font-size: 13px; line-height: 1.5; color: rgba(246, 242, 234, 0.55); }
+/* Step 2: services grouped by the chosen categories */
+.svc-groups { display: flex; flex-direction: column; gap: 22px; }
+.svc-group[hidden] { display: none; }
+.svc-group__title { margin-bottom: 10px; font-size: 11px; font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase; color: var(--gold); }
+.choices--svc .choice__label { font-size: 18px; }
+.svc-group[data-cat="vip"] .choices--svc { grid-template-columns: 1fr; }
+.wtotal { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 14px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+.wtotal[hidden] { display: none; }
+.wtotal span { font-size: 11px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(246, 242, 234, 0.6); }
+.wtotal strong { font-family: var(--f-display); font-weight: 400; font-size: 26px; line-height: 1; color: var(--gold); }
+.wtotal em { font-style: normal; font-size: 14px; color: rgba(246, 242, 234, 0.75); }
+/* "Vas izbor": choices from earlier steps, each with a way back */
+.wsum { margin-bottom: 22px; padding: 14px 16px 6px; border: 1px solid var(--line-2); border-left: 3px solid var(--gold); background: rgba(255, 255, 255, 0.03); animation: stepIn 0.45s var(--ease-out) both; }
+.wsum[hidden] { display: none; }
+.wsum__title { margin-bottom: 6px; font-family: var(--f-display); font-size: 16px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gold); }
+.wsum__row { display: grid; grid-template-columns: 92px 1fr auto; align-items: baseline; gap: 4px 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+.wsum__row:first-of-type { border-top: 0; }
+.wsum__label { font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(246, 242, 234, 0.55); }
+.wsum__val { font-size: 14px; line-height: 1.45; color: var(--light); }
+.wsum__edit { min-height: 32px; padding: 0 2px; font-size: 13px; font-weight: 600; color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
+.wsum__edit:hover { color: #ffd54f; }
+.wsum--done { margin: 20px 0 0; animation: none; }
+@media (max-width: 420px) { .wsum__row { grid-template-columns: 1fr auto; } .wsum__label { grid-column: 1 / -1; } }
 .fields { display: flex; flex-direction: column; gap: 20px; }
 .field { display: flex; flex-direction: column; gap: 10px; }
 .field__label { font-family: var(--f-display); font-size: 20px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--gold); line-height: 1.2; }
@@ -863,19 +907,19 @@ html.walk-static .walk__section { position: relative; height: auto; min-height: 
 .wizard__back {
   display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 4px;
   font-family: var(--f-display); font-size: 18px; letter-spacing: 0.04em; text-transform: uppercase; color: rgba(246, 242, 234, 0.75);
-  transition: color 0.3s ease, gap 0.35s var(--ease-out), opacity 0.3s ease;
+  transition: color 0.3s ease, opacity 0.3s ease;
 }
 .wizard__back .icon { font-size: 18px; transform: scaleX(-1); }
-.wizard__back:hover { color: var(--gold); gap: 10px; }
+.wizard__back:hover { color: var(--gold); }
 .wizard__back[hidden] { display: inline-flex; visibility: hidden; opacity: 0; }
 .wizard__next {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 22px;
   background: var(--gold); color: var(--ink);
   font-family: var(--f-display); font-size: 20px; letter-spacing: 0.04em; text-transform: uppercase;
-  transition: background-color 0.3s ease, opacity 0.3s ease, transform 0.3s var(--ease-out), gap 0.35s var(--ease-out);
+  transition: background-color 0.3s ease, opacity 0.3s ease;
 }
 .wizard__next .icon { font-size: 18px; }
-.wizard__next:hover { background: #ffd54f; gap: 12px; }
+.wizard__next:hover { background: #ffd54f; }
 .wizard__next:disabled { opacity: 0.35; pointer-events: none; }
 .wizard__next.is-loading { pointer-events: none; }
 .wizard__next.is-loading .icon { animation: spin 0.9s linear infinite; }
@@ -1035,8 +1079,9 @@ html.is-loading, html.is-loading body { overflow: hidden; }
 /* ---------- Checklist with gold circles ---------- */
 .checks { display: flex; flex-direction: column; gap: 10px; list-style: none; font-size: 15px; }
 .checks li { display: flex; align-items: center; gap: 10px; }
-.checks__ico { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--gold-18); }
-.checks__ico .icon { font-size: 12px; color: var(--gold-deep); }
+.checks__ico { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--gold-18); }
+.checks__ico .icon { font-size: 18px; color: var(--gold-deep); }
+.checks { gap: 12px; }
 
 /* ---------- Featured packages (Usluge) ---------- */
 .pkgs .wrap { display: flex; flex-direction: column; gap: 30px; }
@@ -1064,15 +1109,24 @@ html.is-loading, html.is-loading body { overflow: hidden; }
 .menu__media img { width: 100%; height: 100%; object-fit: cover; }
 .menu__body { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .menu__lead { font-size: 15px; color: rgba(10, 10, 10, 0.7); }
-.menu__rows { display: flex; flex-direction: column; gap: 16px; margin-top: 8px; }
+.menu__rows { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; }
+.mrow { display: block; margin: 0 -12px; padding: 8px 12px; color: inherit; transition: background-color 0.3s ease; }
+.mrow:hover, .mrow:focus-visible { background: rgba(10, 10, 10, 0.05); }
+.mrow:focus-visible { outline: 2px solid var(--gold-deep); outline-offset: 0; }
 .mrow__line { display: flex; align-items: center; gap: 12px; }
+.mrow__go { display: grid; place-items: center; flex: none; width: 22px; color: var(--gold-deep); transition: transform 0.35s var(--ease-out); }
+.mrow__go .icon { font-size: 16px; }
+.mrow:hover .mrow__go { transform: translateX(4px); }
+.menu__btn { align-self: flex-start; margin-top: 18px; }
+.menu__btn:hover { background: var(--ink); color: var(--light); }
 .mrow__name { flex: 0 1 auto; font-family: var(--f-display); font-weight: 400; font-size: 19px; line-height: 1.1; letter-spacing: 0.02em; text-transform: uppercase; color: var(--ink); }
 .mrow__rule { flex: 1 1 24px; min-width: 16px; height: 1px; background: rgba(10, 10, 10, 0.35); }
 .mrow__dur { flex: none; font-size: 12px; font-weight: 500; color: rgba(10, 10, 10, 0.55); white-space: nowrap; }
 .mrow__price { flex: none; min-width: 76px; text-align: right; font-family: var(--f-display); font-size: 19px; color: var(--gold-deep); white-space: nowrap; }
 .mrow__sub { display: block; max-width: 92%; margin-top: 4px; font-size: 13px; line-height: 1.5; color: rgba(10, 10, 10, 0.6); }
 @media (min-width: 810px) {
-  .menu__cat { grid-template-columns: 0.85fr 1fr; gap: 34px; padding: 50px 0; }
+  .menu__cat { grid-template-columns: minmax(0, 0.8fr) 1fr; gap: 40px; padding: 50px 0; align-items: start; }
+  .menu__media { max-height: none; }
   .menu__media { aspect-ratio: 4 / 5; }
 }
 @media (min-width: 1100px) {
@@ -1165,14 +1219,19 @@ html.is-loading, html.is-loading body { overflow: hidden; }
 .faqs__label { display: flex; gap: 14px; padding-bottom: 16px; border-bottom: 1px solid var(--ink-line); font-size: 12px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink); }
 .faqs__label span { color: var(--gold-deep); }
 .qa { border-bottom: 1px solid var(--ink-line); }
-.qa summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 26px 0; list-style: none; cursor: pointer; }
-.qa summary::-webkit-details-marker { display: none; }
+.qa__btn { display: flex; align-items: center; justify-content: space-between; gap: 20px; width: 100%; padding: 26px 0; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; }
+.qa__btn:focus-visible { outline: 2px solid var(--gold-deep); outline-offset: 4px; }
 .qa__q { font-family: var(--f-display); font-size: clamp(22px, 2.4vw, 32px); line-height: 1.1; text-transform: uppercase; color: var(--ink); transition: color 0.3s ease; }
-.qa summary:hover .qa__q { color: var(--gold-deep); }
+.qa__btn:hover .qa__q { color: var(--gold-deep); }
 .qa__ico { position: relative; flex: none; width: 18px; height: 18px; transition: transform 0.45s var(--ease-out); }
 .qa__ico::before, .qa__ico::after { content: ""; position: absolute; left: 0; top: 8px; width: 18px; height: 2px; background: var(--gold-deep); }
 .qa__ico::after { transform: rotate(90deg); }
-.qa[open] .qa__ico { transform: rotate(45deg); }
+.qa.is-open .qa__ico { transform: rotate(45deg); }
+.qa__panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.55s var(--ease-out); }
+.qa.is-open .qa__panel { grid-template-rows: 1fr; }
+.qa__inner { overflow: hidden; }
+.qa__a { opacity: 0; transform: translateY(-6px); transition: opacity 0.35s ease, transform 0.55s var(--ease-out); }
+.qa.is-open .qa__a { opacity: 1; transform: none; transition-delay: 0.08s; }
 .qa__a { max-width: 700px; padding: 0 0 26px; line-height: 1.65; color: rgba(10, 10, 10, 0.72); }
 .qa__a a { color: var(--gold-deep); text-decoration: underline; text-underline-offset: 3px; }
 
@@ -1207,7 +1266,97 @@ html.is-loading, html.is-loading body { overflow: hidden; }
   .mapsec__actions { flex-direction: row; justify-content: center; gap: 30px; }
 }
 
+
+/* ---------- Kontakt: message form card (inspo /contact "Send us a message") ---------- */
+.msg__card { width: 100%; max-width: 760px; padding: 12px; background: var(--bg); }
+.msg { display: flex; flex-direction: column; gap: 22px; padding: 30px 20px 26px; background: var(--bg-2); color: var(--light); }
+.msg__title { color: var(--light); }
+.msg__fields { display: grid; grid-template-columns: 1fr; gap: 18px; }
+.msg__send {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 50px;
+  background: var(--gold); color: var(--ink); font-family: var(--f-display); font-size: 20px; letter-spacing: 0.04em; text-transform: uppercase;
+  transition: background-color 0.3s ease;
+}
+.msg__send .icon { font-size: 18px; }
+.msg__send:hover { background: #ffd54f; }
+.msg__send.is-loading { pointer-events: none; opacity: 0.7; }
+.msg__error { display: none; font-size: 14px; color: #ff8a7d; }
+.msg__error.is-on { display: block; }
+.msg__done { display: none; }
+.msg__done a { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
+.msg.is-done > :not(.msg__done) { display: none; }
+.msg.is-done .msg__done { display: flex; flex-direction: column; gap: 12px; animation: stepIn 0.6s var(--ease-out) both; }
+@media (min-width: 810px) {
+  .msg { padding: 40px 40px 34px; }
+  .msg__fields { grid-template-columns: 1fr 1fr; }
+  .msg__wide { grid-column: 1 / -1; }
+}
+
+/* ---------- Kontakt: map band ---------- */
+.kmap { display: flex; flex-direction: column; background: var(--bg-2); }
+.kmap__info { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding: 50px 20px; }
+.kmap__info p:not(.tag) { max-width: 440px; color: rgba(246, 242, 234, 0.78); }
+.kmap__actions { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 8px; }
+.kmap__map { min-height: 360px; background: var(--bg); }
+.kmap__map iframe { display: block; width: 100%; height: 100%; min-height: 360px; border: 0; filter: grayscale(1) contrast(1.05); }
+@media (min-width: 900px) {
+  .kmap { flex-direction: row; min-height: 520px; }
+  .kmap__info { flex: 0 0 40%; justify-content: center; padding: 80px 50px; }
+  .kmap__map { flex: 1 1 0; }
+  .kmap__actions { flex-direction: row; align-items: center; gap: 26px; }
+}
 @media (prefers-reduced-motion: reduce) { .mq__track { animation: none; } }
+
+/* ==========================================================================
+   BUTTON HOVER: only the arrow moves (transform), the button never reflows.
+   Replaces the old gap/padding hover, which made text jitter.
+   ========================================================================== */
+.btn .icon, .link-arrow .icon, .wizard__next .icon, .msg__send .icon, .menu__btn .icon, .pkg__btn .icon {
+  transition: transform 0.5s var(--ease-out); will-change: transform;
+}
+.wizard__back .icon { transition: transform 0.5s var(--ease-out); }
+@media (hover: hover) {
+  .btn:hover .icon, .link-arrow:hover .icon, .wizard__next:hover .icon, .msg__send:hover .icon { transform: translateX(5px); }
+  .wizard__back:hover .icon { transform: scaleX(-1) translateX(5px); }
+}
+
+/* Price rows hover (Clipster): home list on dark gets a light fill; Usluge list on cream gets a dark fill */
+@media (hover: hover) {
+  .price:hover { padding: 10px 16px; }
+  .price:hover::before { height: 100%; }
+  .price:hover .price__name { color: var(--ink); }
+  .price:hover .price__val { color: var(--gold-deep); }
+  .price:hover .price__desc { color: rgba(10, 10, 10, 0.7); }
+  .price:hover .price__rule { background: rgba(10, 10, 10, 0.25); }
+}
+.mrow { position: relative; isolation: isolate; }
+.mrow::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 0; z-index: -1; background: var(--ink); transition: height 0.45s ease; }
+.mrow__name, .mrow__dur, .mrow__price, .mrow__sub, .mrow__go { transition: color 0.45s ease, transform 0.35s var(--ease-out); }
+.mrow__rule { transition: background-color 0.45s ease; }
+@media (hover: hover) {
+  .mrow:hover { background: transparent; }
+  .mrow:hover::before { height: 100%; }
+  .mrow:hover .mrow__name { color: var(--light); }
+  .mrow:hover .mrow__dur, .mrow:hover .mrow__sub { color: rgba(246, 242, 234, 0.7); }
+  .mrow:hover .mrow__price, .mrow:hover .mrow__go { color: var(--gold); }
+  .mrow:hover .mrow__rule { background: rgba(246, 242, 234, 0.3); }
+}
+
+/* ==========================================================================
+   CUSTOM CURSOR (from clipstercuts.webflow.io): 10px dot that inverts what is
+   under it (mix-blend difference); over links the dot shrinks to 5px and a 1px
+   ring opens to 48px (450ms ease). Desktop with a fine pointer only (>=992px).
+   ========================================================================== */
+.ccursor { position: fixed; inset: 0; z-index: 9999; pointer-events: none; mix-blend-mode: difference; display: none; }
+html.has-ccursor .ccursor { display: block; }
+.ccursor__item { position: absolute; left: 0; top: 0; display: flex; align-items: center; justify-content: center; width: 10px; height: 10px; will-change: transform; transition: opacity 0.3s ease; }
+.ccursor.is-out .ccursor__item { opacity: 0; }
+.ccursor__dot { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: #fff; transition: width 0.45s ease, height 0.45s ease; }
+.ccursor__ring { flex: none; width: 0; height: 0; border: 1px solid #fff; border-radius: 50%; transition: width 0.45s ease, height 0.45s ease; }
+html.ccursor-link .ccursor__dot { width: 5px; height: 5px; }
+html.ccursor-link .ccursor__ring { width: 48px; height: 48px; }
+html.has-ccursor, html.has-ccursor body, html.has-ccursor a, html.has-ccursor button, html.has-ccursor [role="button"], html.has-ccursor label { cursor: none; }
+html.has-ccursor input, html.has-ccursor textarea, html.has-ccursor select { cursor: text; }
 
 /* ==========================================================================
    PHONE OPTIMISATION (<810px): 44px tap targets, readable small labels,
