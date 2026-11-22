@@ -723,6 +723,7 @@ def build_privacy():
 {SCRIPTS}'''
     open(os.path.join(OUT, "privacy.html"), "w", encoding="utf-8").write(add_srcset(html, os.path.join(OUT, "images", "web")))
 
-import pages as _pages, blog as _blog
+import pages as _pages, blog as _blog, seo as _seo
 build_index(); build_privacy(); _pages.build_pages(_sys.modules[__name__]); _blog.build_blog(_sys.modules[__name__])
+_n = _seo.finalize(_sys.modules[__name__]); print("sitemap urls:", _n)
 print("built")

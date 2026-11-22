@@ -33,4 +33,25 @@ def add_srcset(html, web_dir):
             full_w = 2000
         srcset = f'srcset="{cands}, images/web/{name}.jpg {full_w}w" sizes="(max-width: 809px) {phone}, 100vw"'
         return tag.replace("<img ", f"<img {srcset} ", 1)
-    return re.sub(r'<img [^>]*src="images/web/([a-z0-9-]+)\.jpg"[^>]*>', repl, html)
+    html = re.sub(r'<img [^>]*src="images/web/([a-z0-9-]+)\.jpg"[^>]*>', repl, html)
+    return add_dims(html, web_dir)
+
+
+_DIMS = {}
+def add_dims(html, web_dir):
+    """width/height on every <img> from images/web, so the browser reserves the space (no layout shift)."""
+    def repl(m):
+        tag, fname = m.group(0), m.group(1)
+        if re.search(r'width=', tag):
+            return tag
+        if fname not in _DIMS:
+            try:
+                from PIL import Image
+                _DIMS[fname] = Image.open(os.path.join(web_dir, fname)).size
+            except Exception:
+                _DIMS[fname] = None
+        if not _DIMS[fname]:
+            return tag
+        w, h = _DIMS[fname]
+        return tag.replace("<img ", f'<img width="{w}" height="{h}" ', 1)
+    return re.sub(r'<img [^>]*src="images/web/([a-z0-9-]+\.(?:jpg|png))"[^>]*>', repl, html)

@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /tools/
+Disallow: /apps-script/
+
+Sitemap: https://pasha-barber.vercel.app/sitemap.xml

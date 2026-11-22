@@ -1,0 +1,21 @@
+{
+  "name": "Paša Berber",
+  "short_name": "Paša Berber",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#0a0a0a",
+  "theme_color": "#0a0a0a",
+  "lang": "sr-Latn",
+  "icons": [
+    {
+      "src": "images/web/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "images/web/logo-400.png",
+      "sizes": "395x400",
+      "type": "image/png"
+    }
+  ]
+}
