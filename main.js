@@ -5,7 +5,7 @@
    ========================================================================== */
 
 // Paste the Apps Script URL here after running Skill 03
-const ENDPOINT = '';
+const ENDPOINT = 'https://script.google.com/macros/s/AKfycbyCBlWBzBPZYtuCZNhUgm-govmeBghD4LXpuIXE0tiLgN5IHQl9mAGJ_FzymD4jbuKr/exec';
 
 (function () {
   'use strict';
