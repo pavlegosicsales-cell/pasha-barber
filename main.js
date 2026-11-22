@@ -509,6 +509,19 @@ const ENDPOINT = '';
     });
   });
 
+  /* ---------- Form backend (Skill 03): Google Apps Script, GET with URL params ---------- */
+  // Apps Script 302-redirects POSTs and drops the body, so the data goes in the query string.
+  // no-cors: the browser cannot read the reply, so this never blocks or fails the WhatsApp flow.
+  function sendToSheet(form, kind) {
+    if (!ENDPOINT) return;
+    const data = new URLSearchParams(new FormData(form));
+    data.delete('website');
+    data.set('kind', kind);
+    data.set('stranica', document.title);
+    data.set('vreme_slanja', new Date().toISOString());
+    fetch(`${ENDPOINT}?${data.toString()}`, { method: 'GET', mode: 'no-cors', keepalive: true }).catch(() => {});
+  }
+
   /* ---------- Kontakt: message form ---------- */
   document.querySelectorAll('[data-msgform]').forEach((form) => {
     const fields = [...form.querySelectorAll('.field')];
@@ -537,11 +550,14 @@ const ENDPOINT = '';
       if (form.querySelector('.hp').value) { form.classList.add('is-done'); return; }
       const ime = form.querySelector('[name="ime"]').value.trim();
       const poruka = form.querySelector('[name="poruka"]').value.trim();
+      const tel = form.querySelector('[name="telefon"]').value.trim();
       const text = `Zdravo! Poruka sa sajta Paša Berber.
 
 Ime: ${ime}
+Telefon: ${tel}
 Poruka: ${poruka}`;
       lastWa = `https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(text)}`;
+      sendToSheet(form, 'poruka');
       const w = window.open(lastWa, '_blank', 'noopener');
       if (!w) window.location.href = lastWa;
       err.classList.remove('is-on');
@@ -817,6 +833,7 @@ Poruka: ${poruka}`;
       if (v('dan')) lines.push(`Dan: ${v('dan')}`);
       if (v('vreme')) lines.push(`Doba dana: ${v('vreme')}`);
       if (v('ime').trim()) lines.push(`Ime: ${v('ime').trim()}`);
+      if (v('telefon').trim()) lines.push(`Telefon: ${v('telefon').trim()}`);
       if (v('poruka').trim()) lines.push(`Poruka: ${v('poruka').trim()}`);
       return `https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(lines.join('\n'))}`;
     }
@@ -834,13 +851,9 @@ Poruka: ${poruka}`;
       }
       if (form.querySelector('.hp').value) { done(); return; } // bot
       lastWa = waMessage();
+      sendToSheet(form, 'rezervacija');
       const w = window.open(lastWa, '_blank', 'noopener');
       if (!w) window.location.href = lastWa;
-      if (ENDPOINT) {
-        const data = new URLSearchParams(new FormData(form));
-        data.delete('website'); data.append('stranica', document.title); data.append('vreme_slanja', new Date().toISOString());
-        fetch(ENDPOINT, { method: 'POST', mode: 'no-cors', body: data }).catch(() => {});
-      }
       done();
     }
 

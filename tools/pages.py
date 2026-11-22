@@ -329,6 +329,11 @@ def build_pages(b):
             <input type="text" name="ime" autocomplete="name" placeholder="Marko Marković">
             <span class="field__err">Upišite vaše ime.</span>
           </label>
+          <label class="field" data-required data-type="tel">
+            <span class="field__label">Telefon</span>
+            <input type="tel" name="telefon" autocomplete="tel" inputmode="tel" placeholder="06x xxx xxxx">
+            <span class="field__err">Upišite ispravan broj telefona.</span>
+          </label>
           <label class="field msg__wide" data-required>
             <span class="field__label">Poruka</span>
             <textarea name="poruka" rows="4" placeholder="Npr. koliko traje šišanje makazama?"></textarea>

@@ -11,11 +11,11 @@ QUOTE_PATH = open(os.path.join(os.path.dirname(__file__), "quote_path.txt"), enc
 # ---------- Placeholders (TBC in context.md) ----------
 PHONE_TXT = "+381 XX XXX XXXX"      # TBC: real phone number
 PHONE_TEL = "+381000000000"         # TBC: real phone number, digits only
-EMAIL = "[email adresa]"            # TBC: real email
-EMAIL_HREF = "mailto:"              # TBC: mailto:real@email
+EMAIL = "pashaberberin@gmail.com"
+EMAIL_HREF = "mailto:pashaberberin@gmail.com"
 HOURS = ["Pon–Pet: [radno vreme]", "Subota: [radno vreme]", "Nedelja: [radno vreme]"]  # TBC
 MAPS = "https://www.google.com/maps/search/?api=1&query=Vojvode+Stepe+232+Beograd"
-WA_NUMBER = "381000000000"           # TBC: salon WhatsApp number, digits only with country code (e.g. 38164...)
+WA_NUMBER = "381000000000"           # TBC: salon WhatsApp number, digits only with country code
 WA_DEFAULT = "Zdravo! Želim da zakažem termin u salonu Paša Berber."
 
 def wa(text=WA_DEFAULT):
@@ -290,6 +290,11 @@ def wizard():
           <span class="field__label">Ime i prezime</span>
           <input type="text" name="ime" autocomplete="name" placeholder="Marko Marković">
           <span class="field__err">Upišite vaše ime.</span>
+        </label>
+        <label class="field" data-required data-type="tel">
+          <span class="field__label">Telefon</span>
+          <input type="tel" name="telefon" autocomplete="tel" inputmode="tel" placeholder="06x xxx xxxx">
+          <span class="field__err">Upišite ispravan broj telefona.</span>
         </label>
         <label class="field">
           <span class="field__label">Poruka <small>opciono</small></span>
@@ -698,9 +703,9 @@ def build_privacy():
       <p class="legal__meta small">Poslednje ažuriranje: 20. novembar 2026.</p>
       <p>Ova politika objašnjava kako Paša Berber, Vojvode Stepe 232, Beograd, prikuplja i koristi lične podatke koje nam ostavite putem sajta. Podatke obrađujemo u skladu sa Zakonom o zaštiti podataka o ličnosti Republike Srbije.</p>
       <h2 class="h3">Koje podatke prikupljamo</h2>
-      <p>Forma za zakazivanje i forma za poruku na stranici Kontakt ne šalju podatke na naš server. One samo sastave poruku koju vi šaljete preko aplikacije WhatsApp. Poruka sadrži:</p>
-      <ul><li>ime i prezime,</li><li>izabrane usluge, željeni dan i doba dana (forma za zakazivanje),</li><li>vašu poruku, ako je napišete.</li></ul>
-      <p>Kada pošaljete poruku, vidimo i vaš broj telefona sa WhatsApp naloga. Na prenos poruke primenjuju se i pravila privatnosti servisa WhatsApp.</p>
+      <p>Kada pošaljete formu za zakazivanje ili formu za poruku na stranici Kontakt, prikupljamo:</p>
+      <ul><li>ime i prezime,</li><li>broj telefona,</li><li>izabrane usluge, željeni dan i doba dana (forma za zakazivanje),</li><li>vašu poruku, ako je napišete.</li></ul>
+      <p>Ovi podaci stižu nam na email i upisuju se u našu tabelu (Google), a sajt vam istovremeno otvara WhatsApp sa istom porukom. Na poruke poslate preko WhatsApp-a primenjuju se i pravila privatnosti servisa WhatsApp.</p>
       <h2 class="h3">Kako koristimo podatke</h2>
       <p>Podatke koristimo isključivo da bismo odgovorili na vaš upit i potvrdili termin. Ne šaljemo reklamne poruke bez vaše saglasnosti.</p>
       <h2 class="h3">Čuvanje i deljenje</h2>
