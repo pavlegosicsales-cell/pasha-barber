@@ -15,6 +15,21 @@ EMAIL = "[email adresa]"            # TBC: real email
 EMAIL_HREF = "mailto:"              # TBC: mailto:real@email
 HOURS = ["Pon–Pet: [radno vreme]", "Subota: [radno vreme]", "Nedelja: [radno vreme]"]  # TBC
 MAPS = "https://www.google.com/maps/search/?api=1&query=Vojvode+Stepe+232+Beograd"
+WA_NUMBER = "381000000000"           # TBC: salon WhatsApp number, digits only with country code (e.g. 38164...)
+WA_DEFAULT = "Zdravo! Želim da zakažem termin u salonu Paša Berber."
+
+def wa(text=WA_DEFAULT):
+    """WhatsApp chat link with a prefilled message (main call to action)."""
+    from urllib.parse import quote as _q
+    return f"https://wa.me/{WA_NUMBER}?text={_q(text)}"
+
+def wa_service(name):
+    return wa(f"Zdravo! Želim da zakažem: {name}.")
+
+def wa_btn(href=None, label="Pišite na WhatsApp", cls="btn", extra=""):
+    return (f'<a class="{cls} btn--wa" href="{href or wa()}" target="_blank" rel="noopener"{extra}>'
+            f'{ic("whatsapp", "icon icon--wa")}<span>{label}</span>{ic("dcaret")}</a>')
+
 IG = "https://www.instagram.com/pashaberberin/"
 TT = "https://www.tiktok.com/@the.pasha.barbers"
 
@@ -37,6 +52,7 @@ ICONS = {
  "instagram": '<path d="M176,24H80A56.06,56.06,0,0,0,24,80v96a56.06,56.06,0,0,0,56,56h96a56.06,56.06,0,0,0,56-56V80A56.06,56.06,0,0,0,176,24ZM128,176a48,48,0,1,1,48-48A48.05,48.05,0,0,1,128,176Zm60-96a12,12,0,1,1,12-12A12,12,0,0,1,188,80Zm-28,48a32,32,0,1,1-32-32A32,32,0,0,1,160,128Z"/>',
  "tiktok": '<path d="M232,80v40a8,8,0,0,1-8,8,103.25,103.25,0,0,1-48-11.71V156a76,76,0,0,1-152,0c0-36.9,26.91-69.52,62.6-75.88A8,8,0,0,1,96,88v42.69a8,8,0,0,1-4.57,7.23A20,20,0,1,0,120,156V24a8,8,0,0,1,8-8h40a8,8,0,0,1,8,8,48.05,48.05,0,0,0,48,48A8,8,0,0,1,232,80Z"/>',
  "money": '<path d="M128,88a40,40,0,1,0,40,40A40,40,0,0,0,128,88Zm0,64a24,24,0,1,1,24-24A24,24,0,0,1,128,152ZM240,56H16a8,8,0,0,0-8,8V192a8,8,0,0,0,8,8H240a8,8,0,0,0,8-8V64A8,8,0,0,0,240,56ZM193.65,184H62.35A56.78,56.78,0,0,0,24,145.65v-35.3A56.78,56.78,0,0,0,62.35,72h131.3A56.78,56.78,0,0,0,232,110.35v35.3A56.78,56.78,0,0,0,193.65,184ZM232,93.37A40.81,40.81,0,0,1,210.63,72H232ZM45.37,72A40.81,40.81,0,0,1,24,93.37V72ZM24,162.63A40.81,40.81,0,0,1,45.37,184H24ZM210.63,184A40.81,40.81,0,0,1,232,162.63V184Z"/>',
+ "whatsapp": '<path d="M187.58,144.84l-32-16a8,8,0,0,0-8,.5l-14.69,9.8a40.55,40.55,0,0,1-16-16l9.8-14.69a8,8,0,0,0,.5-8l-16-32A8,8,0,0,0,104,64a40,40,0,0,0-40,40,88.1,88.1,0,0,0,88,88,40,40,0,0,0,40-40A8,8,0,0,0,187.58,144.84ZM152,176a72.08,72.08,0,0,1-72-72A24,24,0,0,1,99.29,80.46l11.48,23L101,118a8,8,0,0,0-.73,7.51,56.47,56.47,0,0,0,30.15,30.15A8,8,0,0,0,138,155l14.61-9.74,23,11.48A24,24,0,0,1,152,176ZM128,24A104,104,0,0,0,36.18,176.88L24.83,210.93a16,16,0,0,0,20.24,20.24l34.05-11.35A104,104,0,1,0,128,24Zm0,192a87.87,87.87,0,0,1-44.06-11.81,8,8,0,0,0-6.54-.67L40,216,52.47,178.6a8,8,0,0,0-.66-6.54A88,88,0,1,1,128,216Z"/>',
  # Phosphor check (bold) for the wizard success state
  "check": '<path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"/>',
  # Phosphor circle-notch (bold) for the loading state
@@ -117,7 +133,7 @@ MENU_ICON = '<svg class="menu-btn__icon" viewBox="0 0 16 16" fill="none" aria-hi
 def nav(active):
     links = "".join(f'<a class="nav__link{" is-active" if key == active else ""}" href="{href}" data-spy="{key}">{label}</a>' for label, href, key in NAV_ITEMS)
     mlinks = "".join(f'<li class="kmenu__item" data-shape="{(i % 5) + 1}" style="--i:{i}"><a class="kmenu__link{" is-active" if key == active else ""}" href="{href}"><span class="kmenu__num">{i+1:02d}</span><span class="kmenu__text">{label}</span></a></li>' for i, (label, href, key) in enumerate(NAV_ITEMS))
-    phone = f'<a class="nav__phone" href="tel:{PHONE_TEL}">{ic("phone")}<span>{PHONE_TXT}</span></a>'
+    phone = f'<a class="nav__phone nav__wa" href="{wa()}" target="_blank" rel="noopener">{ic("whatsapp")}<span>WhatsApp</span></a>'
     return f'''<header class="nav" id="nav">
   <div class="nav__inner">
     <a class="nav__logo" href="index.html#top" aria-label="Paša Berber, početna">
@@ -138,7 +154,7 @@ def nav(active):
       <div class="kmenu__content">
         <ul class="kmenu__list">{mlinks}</ul>
         <div class="kmenu__foot">
-          <a class="btn kmenu__fade" style="--f:0" href="rezervacije.html">Zakaži termin{ic("dcaret")}</a>
+          {wa_btn(cls="btn btn--solid kmenu__fade", extra=' style="--f:0"')}
           <a class="kmenu__meta kmenu__fade" style="--f:1" href="tel:{PHONE_TEL}">{PHONE_TXT}</a>
           <p class="kmenu__meta kmenu__fade" style="--f:2">Vojvode Stepe 232, Voždovac</p>
           <p class="kmenu__social kmenu__fade" style="--f:3"><a href="{IG}" target="_blank" rel="noopener">Instagram</a><a href="{TT}" target="_blank" rel="noopener">TikTok</a></p>
@@ -185,6 +201,7 @@ def footer():
     <a href="{MAPS}" target="_blank" rel="noopener">Vojvode Stepe 232, Beograd</a>
   </div>
 </footer>
+<a class="wa-float" href="{wa()}" target="_blank" rel="noopener" aria-label="Pišite nam na WhatsApp">{ic("whatsapp")}<span class="wa-float__label">Pišite na WhatsApp</span></a>
 '''
 
 SCRIPTS = '''<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
@@ -230,7 +247,7 @@ def wizard():
             sub = f'{dur} · {price}' + (f'<span class="choice__incl">{VIP_INCLUDES}</span>' if cid == "vip" else "")
             opts += choice("usluge", name, sub, f' data-price="{price}" data-dur="{dur}" data-cat="{cid}"')
         groups += f'<div class="svc-group" data-cat="{cid}" hidden><p class="svc-group__title">{label}</p><div class="choices choices--svc">{opts}</div></div>'
-    return f'''<form class="wizard" data-wizard novalidate>
+    return f'''<form class="wizard" data-wizard data-wa="{WA_NUMBER}" novalidate>
   <div class="wizard__progress" aria-hidden="true"><span class="wizard__count">Korak <span data-step-num>1</span> / 5</span><div class="wizard__bar"><i></i></div></div>
   <input type="hidden" name="kategorija"><input type="hidden" name="usluge"><input type="hidden" name="dan"><input type="hidden" name="vreme">
   <input type="hidden" name="okvirna_cena"><input type="hidden" name="okvirno_trajanje">
@@ -267,22 +284,12 @@ def wizard():
     </fieldset>
     <fieldset class="wizard__step" data-step="5">
       <legend class="h3 wizard__q">Vaši podaci</legend>
-      <p class="small wizard__hint">Pozvaćemo vas da potvrdimo tačan termin.</p>
+      <p class="small wizard__hint">Sastavićemo poruku za WhatsApp. Pošaljite je, a mi odgovaramo i potvrđujemo tačan termin.</p>
       <div class="fields">
         <label class="field" data-required>
           <span class="field__label">Ime i prezime</span>
           <input type="text" name="ime" autocomplete="name" placeholder="Marko Marković">
           <span class="field__err">Upišite vaše ime.</span>
-        </label>
-        <label class="field" data-required data-type="tel">
-          <span class="field__label">Telefon</span>
-          <input type="tel" name="telefon" autocomplete="tel" inputmode="tel" placeholder="06x xxx xxxx">
-          <span class="field__err">Upišite ispravan broj telefona.</span>
-        </label>
-        <label class="field" data-type="email">
-          <span class="field__label">Email <small>opciono</small></span>
-          <input type="email" name="email" autocomplete="email" placeholder="ime@primer.rs">
-          <span class="field__err">Proverite email adresu.</span>
         </label>
         <label class="field">
           <span class="field__label">Poruka <small>opciono</small></span>
@@ -299,8 +306,8 @@ def wizard():
   <p class="wizard__error" role="alert"></p>
   <div class="wizard__done" role="status" aria-live="polite">
     <div class="wizard__done-ico">{ic("check")}</div>
-    <p class="h3">Hvala, zahtev je poslat</p>
-    <p>Primili smo vaš zahtev za termin. Javićemo vam se uskoro da potvrdimo dan i vreme.</p>
+    <p class="h3">Poruka je spremna u WhatsApp-u</p>
+    <p>Pošaljite je, a mi vam odgovaramo da potvrdimo dan i vreme. <a href="#" data-wa-again>Otvori WhatsApp ponovo</a></p>
     <div class="wsum wsum--done" data-wsum-done></div>
   </div>
 </form>'''
@@ -310,7 +317,7 @@ def contact_section(heading_level="h2", head_title="Zakažite termin", sec_id="k
     return f'''<section class="contact" id="{sec_id}">
   <div class="sec-head" data-reveal>
     <div class="sec-head__title"><p class="tag">{tag}</p><{heading_level} class="h2">{head_title}</{heading_level}></div>
-    <p class="sec-head__text">Izaberite uslugu i vreme koje vam odgovara, a mi vas zovemo da potvrdimo termin. Možete nas i pozvati ili nam pisati na Instagramu.</p>
+    <p class="sec-head__text">Izaberite uslugu i vreme koje vam odgovara i pošaljite nam poruku na WhatsApp. Odgovaramo i potvrđujemo termin.</p>
   </div>
   <div class="contact__box">
     <div class="contact__form-card" data-reveal>
@@ -320,6 +327,7 @@ def contact_section(heading_level="h2", head_title="Zakažite termin", sec_id="k
       <h3 class="h3">Kontakt informacije</h3>
       <div class="contact__info-list">
         <div class="cinfo"><span class="cinfo__ico">{ic("pin")}</span><div class="cinfo__text"><a href="{MAPS}" target="_blank" rel="noopener">Vojvode Stepe 232, Voždovac, Beograd</a></div></div>
+        <div class="cinfo"><span class="cinfo__ico">{ic("whatsapp")}</span><div class="cinfo__text"><a href="{wa()}" target="_blank" rel="noopener">Pišite na WhatsApp</a></div></div>
         <div class="cinfo"><span class="cinfo__ico">{ic("phone2")}</span><div class="cinfo__text"><a href="tel:{PHONE_TEL}">{PHONE_TXT}</a></div></div>
         <div class="cinfo"><span class="cinfo__ico">{ic("mail")}</span><div class="cinfo__text"><a href="{EMAIL_HREF}">{EMAIL}</a></div></div>
         <div class="cinfo"><span class="cinfo__ico">{ic("instagram")}</span><div class="cinfo__text"><a href="{IG}" target="_blank" rel="noopener">@pashaberberin</a></div></div>
@@ -392,7 +400,7 @@ def slides():
           <img class="slide__img" src="images/web/{img}.jpg" alt="{alt}" loading="lazy">
           <div class="slide__overlay"></div>
           <div class="slide__text"><h3 class="slide__title">{t}</h3><p class="slide__desc">{d}</p></div>
-          <a class="btn" href="rezervacije.html">{btn}{ic("dcaret")}</a>
+          {wa_btn(wa_service(t.split(" (")[0]), "Pišite na WhatsApp")}
         </article>''' for i, (img, alt, t, d, btn) in enumerate(SLIDES))
     dots = "".join(f'<button class="slides__dot{" is-active" if i == 0 else ""}" type="button" aria-label="Slajd {i+1}"><span></span></button>' for i in range(len(SLIDES)))
     return s, dots
@@ -477,7 +485,7 @@ def build_index():
           <p class="tag hero__in" style="--i:0">Berber studio · Vojvode Stepe 232</p>
           <h1 class="h1 hero__title"><span class="hero__w hero__w--inv" style="--i:1">Stil,</span> <span class="hero__w hero__w--inv" style="--i:2">nega</span> <span class="hero__w hero__w--inv" style="--i:3">i</span> <span class="hero__w hero__w--inv" style="--i:4">trenutak</span> <span class="hero__w gold" style="--i:5">samo</span> <span class="hero__w gold" style="--i:6">za</span> <span class="hero__w gold" style="--i:7">vas</span></h1>
         </div>
-        <a class="btn hero__in" style="--i:8" href="rezervacije.html">Zakaži termin{ic("dcaret")}</a>
+        {wa_btn(cls="btn btn--solid hero__in", extra=' style="--i:8"', label="Pišite nam na WhatsApp")}
       </div>
     </div>
     <div class="scroll-ind" aria-hidden="true"><span class="scroll-ind__label">Skroluj</span><span class="scroll-ind__line"></span></div>
@@ -569,7 +577,7 @@ def build_index():
         {"".join(price(n, v, d, i=i) for i, (n, v, d) in enumerate(PRICES_2))}
       </div>
     </div>
-    <a class="btn" href="rezervacije.html" data-reveal>Zakaži termin{ic("dcaret")}</a>
+    {wa_btn(extra=" data-reveal")}
   </section>
 
   <!-- GALLERY -->
@@ -690,8 +698,9 @@ def build_privacy():
       <p class="legal__meta small">Poslednje ažuriranje: 20. novembar 2026.</p>
       <p>Ova politika objašnjava kako Paša Berber, Vojvode Stepe 232, Beograd, prikuplja i koristi lične podatke koje nam ostavite putem sajta. Podatke obrađujemo u skladu sa Zakonom o zaštiti podataka o ličnosti Republike Srbije.</p>
       <h2 class="h3">Koje podatke prikupljamo</h2>
-      <p>Kada popunite formu za zakazivanje, prikupljamo:</p>
-      <ul><li>ime i prezime,</li><li>broj telefona,</li><li>email adresu (ako je upišete),</li><li>izabranu uslugu, željeni dan i doba dana, i poruku ako je ostavite.</li></ul>
+      <p>Forma za zakazivanje i forma za poruku na stranici Kontakt ne šalju podatke na naš server. One samo sastave poruku koju vi šaljete preko aplikacije WhatsApp. Poruka sadrži:</p>
+      <ul><li>ime i prezime,</li><li>izabrane usluge, željeni dan i doba dana (forma za zakazivanje),</li><li>vašu poruku, ako je napišete.</li></ul>
+      <p>Kada pošaljete poruku, vidimo i vaš broj telefona sa WhatsApp naloga. Na prenos poruke primenjuju se i pravila privatnosti servisa WhatsApp.</p>
       <h2 class="h3">Kako koristimo podatke</h2>
       <p>Podatke koristimo isključivo da bismo odgovorili na vaš upit i potvrdili termin. Ne šaljemo reklamne poruke bez vaše saglasnosti.</p>
       <h2 class="h3">Čuvanje i deljenje</h2>

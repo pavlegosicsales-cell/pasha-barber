@@ -354,7 +354,7 @@ a.kmenu__meta { font-family: var(--f-display); font-size: 22px; letter-spacing: 
 }
 @media (min-width: 1200px) {
   .scroll-ind {
-    position: absolute; right: 31px; bottom: 52px; z-index: 1; width: 85px; height: 350px;
+    position: absolute; right: 31px; bottom: 110px; z-index: 1; width: 85px; height: 300px;
     display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 18px;
   }
   .scroll-ind__label { writing-mode: vertical-rl; font-family: var(--f-body); font-size: 12px; letter-spacing: 0.38em; text-transform: uppercase; color: var(--light); }
@@ -1316,7 +1316,7 @@ html.is-loading, html.is-loading body { overflow: hidden; }
 }
 .wizard__back .icon { transition: transform 0.5s var(--ease-out); }
 @media (hover: hover) {
-  .btn:hover .icon, .link-arrow:hover .icon, .wizard__next:hover .icon, .msg__send:hover .icon { transform: translateX(5px); }
+  .btn:hover .icon:last-child, .link-arrow:hover .icon, .wizard__next:hover .icon:last-child, .msg__send:hover .icon:last-child { transform: translateX(5px); }
   .wizard__back:hover .icon { transform: scaleX(-1) translateX(5px); }
 }
 
@@ -1414,6 +1414,28 @@ html.is-loading, html.is-loading body { overflow: hidden; }
 .more .wrap { display: flex; flex-direction: column; gap: 36px; }
 .more { border-top: 1px solid var(--ink-line); }
 .more__head { display: flex; flex-direction: column; gap: 10px; }
+
+/* ==========================================================================
+   WHATSAPP: main call to action (buttons, nav, floating button)
+   ========================================================================== */
+.btn .icon--wa, .msg__send .icon--wa { font-size: 22px; flex: none; }
+.btn--wa { gap: 10px; }
+.nav__wa .icon { color: var(--gold); }
+.wa-float {
+  position: fixed; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 60;
+  display: inline-flex; align-items: center; gap: 0; height: 56px; padding: 0 16px; border-radius: 28px;
+  background: var(--gold); color: var(--ink); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  transition: gap 0.45s var(--ease-out), padding 0.45s var(--ease-out), transform 0.3s ease, opacity 0.3s ease;
+}
+.wa-float .icon { font-size: 26px; flex: none; }
+.wa-float__label { max-width: 0; overflow: hidden; white-space: nowrap; font-family: var(--f-display); font-size: 18px; letter-spacing: 0.04em; text-transform: uppercase; transition: max-width 0.45s var(--ease-out); }
+@media (hover: hover) {
+  .wa-float:hover { gap: 10px; padding: 0 20px 0 16px; }
+  .wa-float:hover .wa-float__label { max-width: 240px; }
+}
+.wa-float:active { transform: scale(0.96); }
+.nav.is-open ~ .wa-float, html.is-loading .wa-float { opacity: 0; pointer-events: none; }
+@media (max-width: 809px) { .wa-float { right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); height: 54px; padding: 0 15px; } }
 
 /* ==========================================================================
    CUSTOM CURSOR (from clipstercuts.webflow.io): 10px dot that inverts what is

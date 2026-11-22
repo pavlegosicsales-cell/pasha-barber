@@ -66,7 +66,7 @@ def build_pages(b):
           <div class="pkg__media"><img src="images/web/{img}.jpg" alt="{alt}" loading="lazy"><h3 class="pkg__title">{t}</h3></div>
           <div class="pkg__meta"><span class="pkg__price">{price}</span><span class="pkg__dur">{dur}</span></div>
           {checks(items)}
-          <a class="btn btn--dark pkg__btn" href="rezervacije.html?usluga={WIZ_NAME[t]}#forma">Zakaži termin{ic("dcaret")}</a>
+          {b.wa_btn(b.wa_service(t), "Pišite na WhatsApp", "btn btn--dark pkg__btn")}
         </article>''' for i, (img, alt, t, price, dur, items) in enumerate(FEATURED))
 
     MENU = [
@@ -93,7 +93,7 @@ def build_pages(b):
     def mrow(name, dur, price, sub):
         s = f'<span class="mrow__sub">{sub}</span>' if sub else ""
         from urllib.parse import quote
-        return (f'<a class="mrow" href="rezervacije.html?usluga={quote(name)}#forma" aria-label="Zakaži: {name}, {price}">'
+        return (f'<a class="mrow" href="{b.wa_service(name)}" target="_blank" rel="noopener" aria-label="Zakaži na WhatsApp: {name}, {price}">'
                 f'<span class="mrow__line"><span class="mrow__name">{name}</span><span class="mrow__rule"></span>'
                 f'<span class="mrow__dur">{dur}</span><span class="mrow__price">{price}</span>'
                 f'<span class="mrow__go">{ic("caret")}</span></span>{s}</a>')
@@ -106,7 +106,7 @@ def build_pages(b):
               {tbar(title, "h3")}
               <p class="menu__lead">{lead}</p>
               <div class="menu__rows">{"".join(mrow(*r) for r in rows)}</div>
-              <a class="btn btn--dark menu__btn" href="rezervacije.html?kategorija={"vip" if cid == "vip-ritual" else cid}#forma">Zakaži termin{ic("dcaret")}</a>
+              {b.wa_btn(b.wa(f"Zdravo! Želim da zakažem termin, kategorija: {label}."), "Pišite na WhatsApp", "btn btn--dark menu__btn")}
             </div>
           </article>''' for (cid, label, title, img, alt, lead, rows) in MENU)
 
@@ -224,7 +224,7 @@ def build_pages(b):
         ("Da li moram da znam koju frizuru želim?", "Ne morate. Svako šišanje počinje razgovorom o tome kako volite da nosite kosu i bradu, pa zajedno odlučimo."),
         ("Koliko traje termin?", 'Zavisi od usluge. Većina šišanja traje 30 do 45 minuta, a VIP Pasha spa ritual 90 do 120 minuta. Trajanje svake usluge piše na stranici <a href="usluge.html">Usluge</a>.'),
         ("Kako mogu da platim?", "Za sada plaćanje u salonu primamo samo u gotovini."),
-        ("Šta ako ne mogu da dođem?", f'Javite nam se što pre telefonom ili porukom na <a href="{IG}" target="_blank" rel="noopener">Instagramu</a>, pa ćemo zajedno naći novi termin.'),
+        ("Šta ako ne mogu da dođem?", f'Javite nam se što pre na <a href="{b.wa()}" target="_blank" rel="noopener">WhatsApp</a> ili telefonom, pa ćemo zajedno naći novi termin.'),
     ]
     faq_html = "".join(f'''<div class="qa" data-qa data-reveal style="--d:{i*0.05:.2f}s">
           <button class="qa__btn" type="button" aria-expanded="false" aria-controls="qa-{i}"><span class="qa__q">{q}</span><span class="qa__ico" aria-hidden="true"></span></button>
@@ -238,20 +238,21 @@ def build_pages(b):
 {SPRITE}
 {nav("rezervacije")}
 <main>
-  {phero("Rezervacije", "Četiri kratka koraka i gotovo. Javljamo vam se da potvrdimo dan i vreme.", "Rezervacije")}
+  {phero("Rezervacije", "Izaberite uslugu i vreme, a poruka za WhatsApp se sastavi sama. Pošaljete je jednim dodirom.", "Rezervacije")}
 
   <section class="section bg-light book" id="forma">
     <div class="wrap book__grid">
       <div class="book__info" data-reveal>
         <h2 class="book__title">Zakažite <span class="book__script">svoj termin.</span></h2>
-        <p class="book__lead">Izaberite uslugu, dan i doba dana. Pozvaćemo vas da potvrdimo tačan termin.</p>
+        <p class="book__lead">Izaberite uslugu, dan i doba dana. Poruku šaljete na WhatsApp, a mi odgovaramo i potvrđujemo tačan termin.</p>
         <ol class="book__steps">
           <li><span>01</span>Izaberite uslugu</li>
           <li><span>02</span>Recite nam kada vam odgovara</li>
-          <li><span>03</span>Mi vas zovemo da potvrdimo</li>
+          <li><span>03</span>Pošaljite poruku na WhatsApp</li>
         </ol>
         <div class="hours">{hours_rows}</div>
         <div class="book__alt">
+          <a href="{b.wa()}" target="_blank" rel="noopener">{ic("whatsapp")}Pišite na WhatsApp</a>
           <a href="tel:{PHONE_TEL}">{ic("phone2")}{PHONE_TXT}</a>
           <a href="{IG}" target="_blank" rel="noopener">{ic("instagram")}@pashaberberin</a>
           <span>{ic("money")}Plaćanje: za sada samo gotovina</span>
@@ -296,7 +297,7 @@ def build_pages(b):
       <div class="cstrip__col" data-reveal style="--d:.08s">
         {ic("phone")}
         <h2 class="h3">Kontakt</h2>
-        <p><a href="tel:{PHONE_TEL}">{PHONE_TXT}</a><br><a href="{EMAIL_HREF}">{EMAIL}</a></p>
+        <p><a href="{b.wa()}" target="_blank" rel="noopener">Pišite na WhatsApp</a><br><a href="tel:{PHONE_TEL}">{PHONE_TXT}</a><br><a href="{EMAIL_HREF}">{EMAIL}</a></p>
       </div>
       <div class="cstrip__col" data-reveal style="--d:.16s">
         {ic("clock")}
@@ -317,26 +318,16 @@ def build_pages(b):
   <section class="mapsec" id="poruka">
     <div class="sec-head sec-head--center" data-reveal>
       <div class="sec-head__title"><p class="tag">Pišite nam</p><h2 class="h2">Pošaljite nam poruku</h2></div>
-      <p class="sec-head__text">Imate pitanje o usluzi, ceni ili terminu? Pišite nam, javićemo vam se uskoro.</p>
+      <p class="sec-head__text">Imate pitanje o usluzi, ceni ili terminu? Napišite poruku i pošaljite je na WhatsApp.</p>
     </div>
     <div class="msg__card" data-reveal>
-      <form class="msg" data-msgform novalidate>
+      <form class="msg" data-msgform data-wa="{b.WA_NUMBER}" novalidate>
         <p class="h3 msg__title">Recite nam šta vas zanima</p>
         <div class="fields msg__fields">
           <label class="field" data-required>
             <span class="field__label">Ime i prezime</span>
             <input type="text" name="ime" autocomplete="name" placeholder="Marko Marković">
             <span class="field__err">Upišite vaše ime.</span>
-          </label>
-          <label class="field" data-required data-type="tel">
-            <span class="field__label">Telefon</span>
-            <input type="tel" name="telefon" autocomplete="tel" inputmode="tel" placeholder="06x xxx xxxx">
-            <span class="field__err">Upišite ispravan broj telefona.</span>
-          </label>
-          <label class="field msg__wide" data-type="email">
-            <span class="field__label">Email <small>opciono</small></span>
-            <input type="email" name="email" autocomplete="email" placeholder="ime@primer.rs">
-            <span class="field__err">Proverite email adresu.</span>
           </label>
           <label class="field msg__wide" data-required>
             <span class="field__label">Poruka</span>
@@ -345,12 +336,12 @@ def build_pages(b):
           </label>
         </div>
         <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <button type="submit" class="msg__send"><span data-msg-label>Pošalji poruku</span>{ic("caret")}</button>
+        <button type="submit" class="msg__send">{ic("whatsapp", "icon icon--wa")}<span data-msg-label>Pošalji na WhatsApp</span>{ic("caret")}</button>
         <p class="msg__error" role="alert"></p>
         <div class="msg__done" role="status" aria-live="polite">
           <div class="wizard__done-ico">{ic("check")}</div>
-          <p class="h3">Hvala, poruka je poslata</p>
-          <p>Javićemo vam se uskoro. Ako želite da zakažete, možete odmah na stranici <a href="rezervacije.html">Rezervacije</a>.</p>
+          <p class="h3">Poruka je spremna u WhatsApp-u</p>
+          <p>Pošaljite je i javićemo vam se uskoro. <a href="#" data-wa-again>Otvori WhatsApp ponovo</a></p>
         </div>
       </form>
     </div>
@@ -362,7 +353,7 @@ def build_pages(b):
       <h2 class="h2">Vojvode Stepe 232</h2>
       <p>Salon je na Voždovcu. Pre dolaska zakažite termin, da vas stolica čeka.</p>
       <div class="kmap__actions">
-        <a class="btn btn--solid" href="rezervacije.html">Zakaži termin{ic("dcaret")}</a>
+        {b.wa_btn(cls="btn btn--solid")}
         <a class="link-arrow" href="{MAPS}" target="_blank" rel="noopener">Otvori u Google mapama{ic("caret")}</a>
       </div>
     </div>

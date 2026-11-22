@@ -527,24 +527,26 @@ const ENDPOINT = '';
       el.addEventListener('input', () => { if (f.classList.contains('has-error')) check(f); });
       el.addEventListener('blur', () => { if (el.value.trim()) check(f); });
     });
-    let sending = false;
-    form.addEventListener('submit', async (e) => {
+    let lastWa = '';
+    const again = form.querySelector('[data-wa-again]');
+    if (again) again.addEventListener('click', (e) => { e.preventDefault(); if (lastWa) window.open(lastWa, '_blank', 'noopener'); });
+    form.addEventListener('submit', (e) => {
       e.preventDefault();
-      if (sending) return;
       const res = fields.map(check);
       if (res.includes(false)) { fields[res.indexOf(false)].querySelector('input, textarea').focus({ preventScroll: true }); return; }
       if (form.querySelector('.hp').value) { form.classList.add('is-done'); return; }
-      sending = true; btn.classList.add('is-loading'); label.textContent = 'Šaljem...'; err.classList.remove('is-on');
-      const data = new URLSearchParams(new FormData(form));
-      data.delete('website'); data.append('tip', 'Poruka sa sajta'); data.append('stranica', document.title); data.append('vreme_slanja', new Date().toISOString());
-      try {
-        if (!ENDPOINT) { console.warn('[poruka] ENDPOINT is empty. Message not sent:', Object.fromEntries(data)); await new Promise((r) => setTimeout(r, 700)); }
-        else { await fetch(ENDPOINT, { method: 'POST', mode: 'no-cors', body: data }); }
-        form.classList.add('is-done');
-        if (lenis) setTimeout(() => lenis.resize(), 100);
-      } catch (x) {
-        err.textContent = 'Slanje nije uspelo. Proverite internet vezu i pokušajte ponovo, ili nas pozovite.'; err.classList.add('is-on');
-      } finally { sending = false; btn.classList.remove('is-loading'); label.textContent = 'Pošalji poruku'; }
+      const ime = form.querySelector('[name="ime"]').value.trim();
+      const poruka = form.querySelector('[name="poruka"]').value.trim();
+      const text = `Zdravo! Poruka sa sajta Paša Berber.
+
+Ime: ${ime}
+Poruka: ${poruka}`;
+      lastWa = `https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(text)}`;
+      const w = window.open(lastWa, '_blank', 'noopener');
+      if (!w) window.location.href = lastWa;
+      err.classList.remove('is-on');
+      form.classList.add('is-done');
+      if (lenis) setTimeout(() => lenis.resize(), 100);
     });
   });
 
@@ -583,7 +585,7 @@ const ENDPOINT = '';
     document.body.appendChild(cur);
     doc.classList.add('has-ccursor');
     const item = cur.firstElementChild;
-    const LINKS = 'a, button, [role="button"], label, .choice, .mrow, .price, .svc, .pkg, .crew, .marquee__item, .acc__btn, .qa__btn, .slides__dot, .bcard, .chip, .toc__link, input[type="submit"]';
+    const LINKS = 'a, button, [role="button"], label, .choice, .mrow, .price, .svc, .pkg, .crew, .marquee__item, .acc__btn, .qa__btn, .slides__dot, .bcard, .chip, .toc__link, .wa-float, input[type="submit"]';
     const K = reduceMotion ? 1 : 0.22; // follow smoothing
     let tx = -100; let ty = -100; let cx = tx; let cy = ty; let running = false; let seen = false;
     const loop = () => {
@@ -705,7 +707,7 @@ const ENDPOINT = '';
         nextLabel.textContent = 'Dalje';
       } else {
         next.disabled = false;
-        nextLabel.textContent = 'Pošalji zahtev';
+        nextLabel.textContent = 'Pošalji na WhatsApp';
       }
       renderSummary();
     }
@@ -807,7 +809,22 @@ const ENDPOINT = '';
       input.addEventListener('blur', () => { if (input.value.trim()) validField(f); });
     });
 
-    async function submit() {
+    function waMessage() {
+      const v = (n) => (form.querySelector(`[name="${n}"]`) || {}).value || '';
+      const lines = ['Zdravo! Želim da zakažem termin u salonu Paša Berber.', ''];
+      if (v('usluge')) lines.push(`Usluge: ${v('usluge')}`);
+      if (v('okvirna_cena')) lines.push(`Okvirno: ${v('okvirna_cena')}, ${v('okvirno_trajanje')}`);
+      if (v('dan')) lines.push(`Dan: ${v('dan')}`);
+      if (v('vreme')) lines.push(`Doba dana: ${v('vreme')}`);
+      if (v('ime').trim()) lines.push(`Ime: ${v('ime').trim()}`);
+      if (v('poruka').trim()) lines.push(`Poruka: ${v('poruka').trim()}`);
+      return `https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(lines.join('\n'))}`;
+    }
+    let lastWa = '';
+    const again = form.querySelector('[data-wa-again]');
+    if (again) again.addEventListener('click', (e) => { e.preventDefault(); if (lastWa) window.open(lastWa, '_blank', 'noopener'); });
+
+    function submit() {
       if (sending) return;
       const results = fields.map(validField);
       if (results.includes(false)) {
@@ -816,36 +833,15 @@ const ENDPOINT = '';
         return;
       }
       if (form.querySelector('.hp').value) { done(); return; } // bot
-
-      sending = true;
-      next.disabled = true;
-      next.classList.add('is-loading');
-      nextLabel.textContent = 'Šaljem...';
-      errBox.classList.remove('is-on');
-
-      const data = new URLSearchParams(new FormData(form));
-      data.delete('website');
-      data.append('stranica', document.title);
-      data.append('vreme_slanja', new Date().toISOString());
-
-      try {
-        if (!ENDPOINT) {
-          // No backend yet: simulate success so the flow can be reviewed. Wire up with Skill 03.
-          console.warn('[wizard] ENDPOINT is empty. Submission not sent:', Object.fromEntries(data));
-          await new Promise((r) => setTimeout(r, 700));
-        } else {
-          await fetch(ENDPOINT, { method: 'POST', mode: 'no-cors', body: data });
-        }
-        done();
-      } catch (err) {
-        errBox.textContent = 'Slanje nije uspelo. Proverite internet vezu i pokušajte ponovo, ili nas pozovite.';
-        errBox.classList.add('is-on');
-        next.disabled = false;
-        nextLabel.textContent = 'Pošalji zahtev';
-      } finally {
-        sending = false;
-        next.classList.remove('is-loading');
+      lastWa = waMessage();
+      const w = window.open(lastWa, '_blank', 'noopener');
+      if (!w) window.location.href = lastWa;
+      if (ENDPOINT) {
+        const data = new URLSearchParams(new FormData(form));
+        data.delete('website'); data.append('stranica', document.title); data.append('vreme_slanja', new Date().toISOString());
+        fetch(ENDPOINT, { method: 'POST', mode: 'no-cors', body: data }).catch(() => {});
       }
+      done();
     }
 
     function done() {

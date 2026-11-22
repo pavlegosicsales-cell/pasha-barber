@@ -149,7 +149,7 @@ def build_blog(b):
             f'<h2 class="post__h" id="deo-{i+1}">{t}:</h2>' + "".join(f"<p>{x}</p>" for x in ps)
             for i, (t, ps) in enumerate(p["sections"]))
         kind, val = p["cta"]
-        cta_href = f'rezervacije.html?{kind}={quote(val)}#forma'
+        cta_href = b.wa_service(val) if kind == "usluga" else b.wa(f"Zdravo! Želim da zakažem termin, kategorija: {val.capitalize()}.")
         related = [q for q in POSTS if q is not p][:3]
         share_u = quote(url, safe="")
         ld = {"@context": "https://schema.org", "@type": "BlogPosting", "headline": p["title"], "description": p["desc"],
@@ -197,8 +197,8 @@ def build_blog(b):
         <div class="post__cta">
           <p class="tag">Rezervacije</p>
           <p class="h3">Spremni za svoj termin?</p>
-          <p>Izaberite uslugu i vreme koje vam odgovara, a mi vas zovemo da potvrdimo.</p>
-          <a class="btn btn--solid" href="{cta_href}">{p["cta_label"]}{ic("dcaret")}</a>
+          <p>Pišite nam na WhatsApp i dogovorite termin. Poruka sa uslugom je već napisana.</p>
+          {b.wa_btn(cta_href, "Pišite na WhatsApp", "btn btn--solid")}
         </div>
       </div>
     </div>
