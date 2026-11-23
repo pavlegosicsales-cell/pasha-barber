@@ -51,8 +51,9 @@ def business_ld(b):
     }
     if "000000" not in b.PHONE_TEL:
         ld["telephone"] = b.PHONE_TEL
-    if not any("[" in h for h in b.HOURS):
-        ld["openingHours"] = b.HOURS  # TODO when real: convert to Mo-Fr 09:00-20:00 format
+    if getattr(b, "OPENING", None):
+        ld["openingHoursSpecification"] = [
+            {"@type": "OpeningHoursSpecification", "dayOfWeek": days, "opens": o, "closes": cl} for days, o, cl in b.OPENING]
     return ld
 
 

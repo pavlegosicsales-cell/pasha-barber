@@ -13,7 +13,9 @@ PHONE_TXT = "+381 62 9781 660"
 PHONE_TEL = "+381629781660"
 EMAIL = "pashaberberin@gmail.com"
 EMAIL_HREF = "mailto:pashaberberin@gmail.com"
-HOURS = ["Pon–Pet: [radno vreme]", "Subota: [radno vreme]", "Nedelja: [radno vreme]"]  # TBC
+HOURS = ["Ponedeljak: Ne radimo", "Utorak–Nedelja: 10:00–19:00"]
+# Same hours in schema.org form (Google): days open, opens, closes
+OPENING = [(["Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "10:00", "19:00")]
 MAPS = "https://www.google.com/maps/search/?api=1&query=Vojvode+Stepe+232+Beograd"
 WA_NUMBER = "381629781660"           # salon WhatsApp (same number as the phone)
 WA_DEFAULT = "Zdravo! Želim da zakažem termin u salonu Paša Berber."
