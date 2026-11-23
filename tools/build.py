@@ -9,13 +9,13 @@ from srcset import add_srcset
 QUOTE_PATH = open(os.path.join(os.path.dirname(__file__), "quote_path.txt"), encoding="utf-8").read().strip()
 
 # ---------- Placeholders (TBC in context.md) ----------
-PHONE_TXT = "+381 XX XXX XXXX"      # TBC: real phone number
-PHONE_TEL = "+381000000000"         # TBC: real phone number, digits only
+PHONE_TXT = "+381 62 9781 660"
+PHONE_TEL = "+381629781660"
 EMAIL = "pashaberberin@gmail.com"
 EMAIL_HREF = "mailto:pashaberberin@gmail.com"
 HOURS = ["Pon–Pet: [radno vreme]", "Subota: [radno vreme]", "Nedelja: [radno vreme]"]  # TBC
 MAPS = "https://www.google.com/maps/search/?api=1&query=Vojvode+Stepe+232+Beograd"
-WA_NUMBER = "381000000000"           # TBC: salon WhatsApp number, digits only with country code
+WA_NUMBER = "381629781660"           # salon WhatsApp (same number as the phone)
 WA_DEFAULT = "Zdravo! Želim da zakažem termin u salonu Paša Berber."
 
 def wa(text=WA_DEFAULT):
