@@ -182,7 +182,7 @@ def footer():
       </div>
       <div class="fcol">
         <h3 class="h4">Usluge</h3>
-        <a href="usluge.html#kosa">Šišanje i stilizovanje</a><a href="usluge.html#brada">Brada i brijanje</a><a href="usluge.html#lice">Tretmani lica</a><a href="usluge.html#vip-ritual">VIP Pasha spa ritual</a>
+        <a href="usluge.html#kosa">Šišanje i stilizovanje</a><a href="usluge.html#brada">Brada i brijanje</a><a href="usluge.html#lice">Tretmani lica</a><a href="usluge.html#vip-ritual">VIP Pasha spa ritual</a><a href="cenovnik.html">Cenovnik za TV</a>
       </div>
       <div class="fcol">
         <h3 class="h4">Pravno</h3>
@@ -217,22 +217,22 @@ SCRIPTS = '''<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></sc
 # Step 1 picks categories (multi, VIP is exclusive), step 2 picks the services
 # from those categories (multi), then day, time of day and contact details.
 WIZ_CATS = [
-    ("kosa", "Kosa", "Šišanje, fade, makaze, pranje i styling"),
-    ("brada", "Brada", "Brijanje britvom, royal brijanje, farbanje"),
+    ("kosa", "Kosa", "Klasično, fade, makaze, brijanje glave"),
+    ("brada", "Brada", "Kratka i duga brada, britva, royal, farbanje"),
     ("lice", "Lice i nega", "Facial spa, maska, masaža lica"),
-    ("vip", "VIP Pasha spa ritual", "Sve u jednom: kosa, brada i nega lica"),
+    ("vip", "VIP Pasha Spa Treatment", "Sve u jednom: kosa, brada i nega lica"),
 ]
 WIZ_SERVICES = {
-    "kosa": [("Muško šišanje", "30–45 min", "3.200 RSD"), ("Fade šišanje", "30–45 min", "1.800 RSD"),
-             ("Šišanje makazama", "35–45 min", "2.700 RSD"), ("Pranje i stilizovanje kose", "15–20 min", "800 RSD"),
-             ("Brijanje glave", "30 min", "1.800 RSD")],
-    "brada": [("Brijanje brade britvom", "30 min", "1.600 RSD"), ("Royal brijanje", "35–45 min", "2.400 RSD"),
+    "kosa": [("Klasično šišanje", "30–45 min", "2.800 RSD"), ("Fade šišanje", "30–45 min", "3.200 RSD"),
+             ("Šišanje makazama", "35–45 min", "2.800 RSD"), ("Brijanje glave", "30 min", "1.800 RSD")],
+    "brada": [("Kratka brada", "15–20 min", "1.000 RSD"), ("Duga brada", "20–30 min", "1.400 RSD"),
+              ("Brijanje brade britvom", "30 min", "1.600 RSD"), ("Royal brijanje", "35–45 min", "2.400 RSD"),
               ("Farbanje brade", "20–30 min", "1.800 RSD")],
-    "lice": [("Facial Spa tretman lica", "25–30 min", "2.600 RSD"), ("Maska za lice", "15–20 min", "800 RSD"),
+    "lice": [("Tretman lica – Facial Spa", "25–30 min", "2.600 RSD"), ("Maska za lice", "15–20 min", "800 RSD"),
              ("Masaža lica", "15–20 min", "1.000 RSD")],
-    "vip": [("VIP Pasha spa ritual", "90–120 min", "6.000 RSD")],
+    "vip": [("VIP Pasha Spa Treatment", "90–120 min", "6.000 RSD")],
 }
-VIP_INCLUDES = "Pranje kose, šišanje i brada, 15 minuta pare za lice, maska, topli i hladni peškir, masaža lica i ramena, krema, styling i miris."
+VIP_INCLUDES = "Klasično ili fade šišanje, kratka ili duga brada, 15 minuta pare za lice, maska, topli i hladni peškir, masaža lica i ramena, krema, styling i miris."
 
 def choice(name, value, sub="", extra=""):
     s = f'<span class="choice__sub">{sub}</span>' if sub else ""
@@ -349,11 +349,12 @@ def contact_section(heading_level="h2", head_title="Zakažite termin", sec_id="k
 # ==========================================================================
 # INDEX
 # ==========================================================================
-PRICES_1 = [("Muško šišanje", "3.200 RSD"), ("Fade šišanje", "1.800 RSD"), ("Šišanje makazama", "2.700 RSD"), ("Pranje i stilizovanje kose", "800 RSD"),
-            ("Brijanje glave", "1.800 RSD"), ("Brijanje brade britvom", "1.600 RSD"), ("Royal brijanje", "2.400 RSD")]
-PRICES_2 = [("Farbanje brade", "1.800 RSD", ""), ("Facial spa tretman lica", "2.600 RSD", "15 minuta, piling lica, topli i hladni peškir."),
+PRICES_1 = [("Klasično šišanje", "2.800 RSD"), ("Fade šišanje", "3.200 RSD"), ("Šišanje makazama", "2.800 RSD"), ("Brijanje glave", "1.800 RSD"),
+            ("Kratka brada", "1.000 RSD"), ("Duga brada", "1.400 RSD"), ("Brijanje brade britvom", "1.600 RSD")]
+PRICES_2 = [("Royal brijanje", "2.400 RSD", "Sa toplim peškirom i parom za lice."), ("Farbanje brade", "1.800 RSD", ""),
+            ("Tretman lica – Facial Spa", "2.600 RSD", "15 minuta, piling lica, topli i hladni peškir."),
             ("Maska za lice", "800 RSD", ""), ("Masaža lica", "1.000 RSD", ""),
-            ("VIP Pasha spa ritual", "6.000 RSD", "Pranje kose, šišanje, brada, 15 min pare za lice, maska, topli i hladni peškir, masaža lica, masaža ramena pištoljem, krema, styling i miris.")]
+            ("VIP Pasha Spa Treatment", "6.000 RSD", "Klasično ili fade šišanje, kratka ili duga brada, parenje lica (15 min), maska za lice, topli i hladni peškir, masaža lica, masaža ramena masažnim pištoljem, krema za lice, stilizovanje kose i miris.")]
 
 def price(name, val, desc="", i=0):
     d = f'<p class="small price__desc">{desc}</p>' if desc else ""
@@ -398,7 +399,7 @@ def tick_words():
     return w + w
 
 SLIDES = [
- ("towel-1", "Crni peškir sa zlatnim logom Pasha", "VIP Pasha spa ritual (6.000 RSD)", "Pranje kose, šišanje i brada, 15 minuta pare za lice, maska, topli i hladni peškir, masaža lica i ramena, krema, styling i miris.", "Zakaži VIP ritual"),
+ ("towel-1", "Crni peškir sa zlatnim logom Pasha", "VIP Pasha Spa Treatment (6.000 RSD)", "Klasično ili fade šišanje, kratka ili duga brada, 15 minuta pare za lice, maska, topli i hladni peškir, masaža lica i ramena, krema, styling i miris.", "Zakaži VIP ritual"),
  ("towel-2", "Peškir sa vezenim zlatnim logom", "Royal brijanje (2.400 RSD)", "Brijanje britvom uz topli peškir i paru za lice. Klasičan berberski ritual za glatko i negovano lice.", "Zakaži brijanje"),
  ("interior-2", "Lavaboi i ogledala u salonu", "Facial spa tretman (2.600 RSD)", "Petnaest minuta tretmana lica, piling i smena toplog i hladnog peškira. Koža odmorna, vi takođe.", "Zakaži tretman"),
 ]
@@ -415,8 +416,8 @@ def slides():
 # ---------- Stopwatch ritual section (Taper "K Cut" inspo) ----------
 import math as _m
 RITUAL = [
- ("fade-cut", "Fade šišanje iz salona Paša Berber", "Pranje i šišanje", "Pranje kose, pa šišanje po vašoj meri: fade, makaze ili klasika. Prvo razgovor, onda makaze."),
- ("chair-closeup", "Berberska stolica sa zlatnim logom", "Brada", "Oblikovanje brade i brijanje britvom. Čiste linije, bez žurbe."),
+ ("fade-cut", "Fade šišanje iz salona Paša Berber", "Kosa i brada", "Klasično ili fade šišanje po vašoj meri, pa kratka ili duga brada. Prvo razgovor, onda makaze."),
+ ("chair-closeup", "Berberska stolica sa zlatnim logom", "Brada", "Oblikovanje brade, kratke ili duge. Čiste linije, bez žurbe."),
  ("towel-1", "Crni peškir sa zlatnim logom", "Para i maska", "Petnaest minuta pare za lice, zatim maska koja smiruje i osvežava kožu."),
  ("towel-chair", "Peškir sa logom na berberskoj stolici", "Peškiri i masaža", "Topli pa hladni peškir, masaža lica i masaža ramena pištoljem."),
  ("interior-1", "Crno-zlatni enterijer salona", "Krema, styling i miris", "Krema za lice, završni styling i miris. Ustajete iz stolice sređeni i odmorni."),

@@ -1480,3 +1480,6 @@ html.has-ccursor input, html.has-ccursor textarea, html.has-ccursor select { cur
   .kmenu__foot { gap: 4px; }
   .kmenu__foot .btn { margin-bottom: 4px; }
 }
+@media (min-width: 1100px) {
+  .menu__link--tv { margin-top: 18px; border-top: 1px solid var(--ink-line); font-size: 14px; color: var(--gold-deep); }
+}

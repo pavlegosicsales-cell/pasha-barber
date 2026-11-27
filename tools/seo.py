@@ -141,7 +141,7 @@ def finalize(b):
     today = date.today().isoformat()
     urls = []
     for f in pages:
-        if f == "404.html":
+        if f in ("404.html", "cenovnik.html"):  # cenovnik.html is the TV screen (noindex)
             continue
         loc = site if f == "index.html" else site + f
         pr = SITEMAP_PRIORITY.get(f, "0.5")

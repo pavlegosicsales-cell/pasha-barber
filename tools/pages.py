@@ -53,15 +53,14 @@ def build_pages(b):
 
     # ================================================================== USLUGE
     FEATURED = [
-        ("towel-1", "Crni peškir sa zlatnim logom Pasha", "VIP Pasha spa ritual", "6.000 RSD", "90–120 min",
-         ["Pranje kose, šišanje i brada", "15 minuta pare za lice", "Maska, topli i hladni peškir", "Masaža lica i ramena"]),
+        ("towel-1", "Crni peškir sa zlatnim logom Pasha", "VIP Pasha Spa Treatment", "6.000 RSD", "90–120 min",
+         ["Šišanje i brada", "15 minuta pare za lice", "Maska, topli i hladni peškir", "Masaža lica i ramena"]),
         ("beard-trim-poster", "Oblikovanje brade u salonu Paša Berber", "Royal brijanje", "2.400 RSD", "35–45 min",
          ["Topli peškir", "Para za lice", "Brijanje britvom"]),
-        ("interior-2", "Lavaboi i ogledala u salonu", "Facial Spa tretman", "2.600 RSD", "25–30 min",
+        ("interior-2", "Lavaboi i ogledala u salonu", "Tretman lica – Facial Spa", "2.600 RSD", "25–30 min",
          ["Piling lica", "Topli peškir", "Hladni peškir"]),
     ]
     from urllib.parse import quote as _q
-    WIZ_NAME = {"VIP Pasha spa ritual": _q("VIP Pasha spa ritual"), "Royal brijanje": _q("Royal brijanje"), "Facial Spa tretman": _q("Facial Spa tretman lica")}
     pkg_html = "".join(f'''<article class="pkg" data-reveal style="--d:{i*0.08:.2f}s">
           <div class="pkg__media"><img src="images/web/{img}.jpg" alt="{alt}" loading="lazy"><h3 class="pkg__title">{t}</h3></div>
           <div class="pkg__meta"><span class="pkg__price">{price}</span><span class="pkg__dur">{dur}</span></div>
@@ -72,22 +71,22 @@ def build_pages(b):
     MENU = [
         ("kosa", "Kosa", "Šišanje i stilizovanje", "fade-cut", "Fade šišanje iz salona Paša Berber",
          "Svako šišanje počinje razgovorom o tome kako volite da nosite kosu.",
-         [("Muško šišanje", "30–45 min", "3.200 RSD", ""), ("Fade šišanje", "30–45 min", "1.800 RSD", ""),
-          ("Šišanje makazama", "35–45 min", "2.700 RSD", ""), ("Pranje i stilizovanje kose", "15–20 min", "800 RSD", ""),
-          ("Brijanje glave", "30 min", "1.800 RSD", "")]),
+         [("Klasično šišanje", "30–45 min", "2.800 RSD", ""), ("Fade šišanje", "30–45 min", "3.200 RSD", ""),
+          ("Šišanje makazama", "35–45 min", "2.800 RSD", ""), ("Brijanje glave", "30 min", "1.800 RSD", "")]),
         ("brada", "Brada", "Brada i brijanje", "chair-closeup", "Berberska stolica sa zlatnim logom na naslonu",
          "Topao peškir, blaga para i britva, bez žurbe.",
-         [("Brijanje brade britvom", "30 min", "1.600 RSD", ""),
+         [("Kratka brada", "15–20 min", "1.000 RSD", ""), ("Duga brada", "20–30 min", "1.400 RSD", ""),
+          ("Brijanje brade britvom", "30 min", "1.600 RSD", ""),
           ("Royal brijanje", "35–45 min", "2.400 RSD", "Sa toplim peškirom i parom za lice"),
           ("Farbanje brade", "20–30 min", "1.800 RSD", "")]),
         ("lice", "Lice i nega", "Lice i nega", "towel-chair", "Peškir sa logom na berberskoj stolici",
          "Mali predah za kožu posle dugog dana.",
-         [("Facial Spa tretman lica", "25–30 min", "2.600 RSD", "Piling lica, topli i hladni peškir"),
+         [("Tretman lica – Facial Spa", "25–30 min", "2.600 RSD", "15 min, piling lica, topli i hladni peškir"),
           ("Maska za lice", "15–20 min", "800 RSD", ""), ("Masaža lica", "15–20 min", "1.000 RSD", "")]),
-        ("vip-ritual", "VIP ritual", "VIP Pasha spa ritual", "interior-3", "Stolica i radno mesto u crno-zlatnom enterijeru",
-         "Za dane kada želite da ostanete malo duže. Kompletan ritual, od pranja kose do završnog mirisa.",
-         [("VIP Pasha spa ritual", "90–120 min", "6.000 RSD",
-           "Pranje kose, šišanje i sređivanje brade, 15 minuta pare za lice, maska, topli i hladni peškir, masaža lica i masaža ramena masažnim pištoljem, krema za lice, stilizovanje kose i završni miris.")]),
+        ("vip-ritual", "VIP ritual", "VIP Pasha Spa Treatment", "interior-3", "Stolica i radno mesto u crno-zlatnom enterijeru",
+         "Za dane kada želite da ostanete malo duže. Kompletan ritual, od šišanja do završnog mirisa.",
+         [("VIP Pasha Spa Treatment", "90–120 min", "6.000 RSD",
+           "Klasično ili fade šišanje, kratka ili duga brada, parenje lica (15 min), maska za lice, topli i hladni peškir, masaža lica, masaža ramena masažnim pištoljem, krema za lice, stilizovanje kose i miris.")]),
     ]
 
     def mrow(name, dur, price, sub):
@@ -129,7 +128,7 @@ def build_pages(b):
 
   <section class="section bg-light menu" id="cenovnik">
     <div class="wrap menu__wrap">
-      <nav class="menu__nav" aria-label="Kategorije usluga">{menu_nav}</nav>
+      <nav class="menu__nav" aria-label="Kategorije usluga">{menu_nav}<a class="menu__link menu__link--tv" href="cenovnik.html">Cenovnik za TV</a></nav>
       <div class="menu__cats">{menu_html}
       </div>
     </div>
@@ -142,6 +141,7 @@ def build_pages(b):
 {footer()}
 {SCRIPTS}'''
     write("usluge.html", html)
+    build_tv(b, MENU)
 
     # ================================================================== O NAMA
     REEL = [("salon-cape", "Priprema", "Pre svakog šišanja", "Berber stavlja ogrtač klijentu u salonu"),
@@ -384,3 +384,179 @@ def write_pattern(b):
 <g transform="translate(48 180) scale(0.14)"><path d="M 45 0 L 57.154 32.846 L 90 45 L 57.154 57.154 L 45 90 L 32.846 57.154 L 0 45 L 32.846 32.846 Z"/></g>
 </g></svg>'''
     open(os.path.join(b.OUT, "images", "web", "pattern.svg"), "w", encoding="utf-8").write(tile)
+
+
+# ==========================================================================
+# TV PRICE LIST (cenovnik.html)
+# For the TV in the salon: the whole price list on ONE screen, no scrolling.
+# Laid out on a fixed 1920x1080 canvas (or 1080x1920 when the screen is
+# portrait) and scaled to fit whatever screen opens it. Same data as the
+# Usluge menu (MENU in build_pages), so prices stay in sync.
+# ==========================================================================
+TV_VIP_LINES = [
+    "Klasično ili fade šišanje · kratka ili duga brada",
+    "Parenje lica (15 min) · maska za lice · topli i hladni peškir",
+    "Masaža lica · masaža ramena masažnim pištoljem",
+    "Krema za lice · stilizovanje kose · miris",
+]
+
+
+def build_tv(b, menu):
+    cats = [(title, rows) for (cid, label, title, *_r, rows) in menu if cid != "vip-ritual"]
+    vip = next(rows[0] for (cid, *_r, rows) in menu if cid == "vip-ritual")
+    TV_TITLES = {"Šišanje i stilizovanje": "Kosa", "Brada i brijanje": "Brada", "Lice i nega": "Lice i nega"}
+
+    def rows_html(rows):
+        out = ""
+        for name, _dur, price, sub in rows:
+            s = f'<span class="tv-row__sub">{sub.replace(", ", " · ")}</span>' if sub else ""
+            out += f'<div class="tv-row"><span class="tv-row__name">{name}</span><span class="tv-row__price">{price}</span>{s}</div>'
+        return out
+
+    cols = "".join(f'<section class="tv-cat"><h2 class="tv-cat__title">{TV_TITLES.get(t, t)}</h2>{rows_html(r)}</section>'
+                   for t, r in cats)
+    vip_lines = "".join(f"<li>{l}</li>" for l in TV_VIP_LINES)
+    html = f'''<!DOCTYPE html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cenovnik | Paša Berber</title>
+<meta name="description" content="Cenovnik salona Paša Berber na jednom ekranu, za prikaz na TV-u u salonu.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="{b.SITE}usluge.html">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" type="image/png" href="images/web/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&family=Inter:wght@400;500&display=swap&subset=latin-ext" rel="stylesheet">
+<style>
+  :root {{ --gold: #e3bd5a; --gold-line: rgba(227, 189, 90, 0.45); --text: #f3efe6; --muted: rgba(243, 239, 230, 0.72); }}
+  * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+  html, body {{ height: 100%; background: #000; overflow: hidden; }}
+  body {{ color: var(--text); font-family: Inter, system-ui, sans-serif; }}
+  body.is-idle, body.is-idle * {{ cursor: none; }}
+  .tv-stage {{ position: fixed; inset: 0; overflow: hidden; }}
+  .tv {{ position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; padding: 56px 90px 48px; display: flex; flex-direction: column;
+         transform: translate(-50%, -50%); transform-origin: center center; background: #000; }}
+  .tv::before {{ content: ""; position: absolute; inset: 22px; border: 1px solid var(--gold-line); pointer-events: none; }}
+  .tv-head {{ display: flex; align-items: center; gap: 44px; }}
+  .tv-head img {{ width: 150px; height: 150px; border-radius: 50%; }}
+  .tv-head h1 {{ font-family: Cinzel, Georgia, serif; font-weight: 400; font-size: 112px; line-height: 1; color: var(--gold); letter-spacing: 0.01em; }}
+  .tv-cols {{ flex: 1; display: grid; grid-template-columns: 0.9fr 1fr 1.1fr; gap: 0 64px; margin-top: 44px; align-content: start; }}
+  .tv-cat__title {{ display: flex; align-items: center; gap: 24px; margin-bottom: 22px; font-family: Cinzel, Georgia, serif; font-weight: 400;
+                    font-size: 40px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--gold); }}
+  .tv-cat__title::after {{ content: ""; flex: 1; height: 1px; background: var(--gold-line); }}
+  .tv-row {{ display: grid; grid-template-columns: 1fr auto; column-gap: 20px; padding: 14px 0; }}
+  .tv-row__name {{ font-size: 32px; line-height: 1.2; white-space: nowrap; }}
+  .tv-row__price {{ font-size: 32px; line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums; }}
+  .tv-row__sub {{ grid-column: 1 / -1; margin-top: 4px; font-size: 22px; line-height: 1.3; color: var(--muted); }}
+  .tv-vip {{ display: grid; grid-template-columns: auto 1fr; gap: 10px 60px; align-items: center; margin-top: 18px; padding: 30px 44px;
+             border: 1px solid var(--gold-line); background: linear-gradient(180deg, #1d1809, #120f06); }}
+  .tv-vip h2 {{ font-family: Cinzel, Georgia, serif; font-weight: 400; font-size: 44px; line-height: 1.15; color: var(--gold); letter-spacing: 0.02em; }}
+  .tv-vip__price {{ display: block; margin-top: 10px; font-family: Cinzel, Georgia, serif; font-size: 52px; color: var(--gold); white-space: nowrap; }}
+  .tv-vip ul {{ list-style: none; display: grid; gap: 8px; font-size: 27px; line-height: 1.3; color: var(--text); }}
+  .tv-foot {{ display: flex; justify-content: space-between; align-items: center; margin-top: 22px; font-size: 24px; letter-spacing: 0.12em;
+              text-transform: uppercase; color: var(--gold); }}
+  .tv-foot span:last-child {{ text-transform: none; letter-spacing: 0.04em; }}
+
+  .tv-hint {{ position: fixed; left: 50%; bottom: 3vh; z-index: 5; transform: translateX(-50%); display: flex; align-items: center; gap: 14px;
+              padding: 14px 26px; border: 1px solid var(--gold); border-radius: 999px; background: rgba(0, 0, 0, 0.88); color: var(--text);
+              font: 500 clamp(14px, 1.4vw, 22px)/1.3 Inter, system-ui, sans-serif; cursor: pointer; transition: opacity 0.6s ease; }}
+  .tv-hint b {{ color: var(--gold); font-weight: 500; }}
+  .tv-hint.is-hidden {{ opacity: 0; pointer-events: none; }}
+  /* Portrait screen (TV mounted vertically): one column, 1080x1920 canvas */
+  .tv.is-portrait {{ width: 1080px; height: 1920px; padding: 70px 70px 56px; }}
+  .tv.is-portrait .tv-head h1 {{ font-size: 104px; }}
+  .tv.is-portrait .tv-cols {{ grid-template-columns: 1fr; gap: 34px; flex: none; }}
+  .tv.is-portrait .tv-vip {{ grid-template-columns: 1fr; margin-top: auto; }}
+  .tv.is-portrait .tv-vip h2 {{ display: flex; justify-content: space-between; align-items: baseline; gap: 20px; font-size: 40px; white-space: nowrap; }}
+  .tv.is-portrait .tv-vip__price {{ margin-top: 0; font-size: 46px; }}
+</style>
+</head>
+<body>
+<div class="tv-stage">
+  <main class="tv" id="tv">
+    <header class="tv-head">
+      <img src="images/web/logo-400.png" alt="Paša Berber logo" width="150" height="150">
+      <h1>Cenovnik</h1>
+    </header>
+    <div class="tv-cols">{cols}</div>
+    <section class="tv-vip">
+      <h2>{vip[0].upper()}<span class="tv-vip__price">{vip[2]}</span></h2>
+      <ul>{vip_lines}</ul>
+    </section>
+    <footer class="tv-foot"><span>Zakaži svoj termin · {b.PHONE_TXT}</span><span>@pashaberberin</span></footer>
+  </main>
+</div>
+<button class="tv-hint" id="tv-hint" type="button">Klikni bilo gde ili pritisni <b>F</b> za prikaz preko celog ekrana</button>
+<script>
+(function () {{
+  var tv = document.getElementById('tv');
+  function fit() {{
+    var w = window.innerWidth, h = window.innerHeight;
+    tv.classList.toggle('is-portrait', h > w * 1.1);
+    var s = Math.min(w / tv.offsetWidth, h / tv.offsetHeight);
+    tv.style.transform = 'translate(-50%, -50%) scale(' + s + ')';
+  }}
+  window.addEventListener('resize', fit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  fit();
+  // Computer / phone on the TV: full screen with one click, tap or the F key
+  var d = document, el = d.documentElement, hint = d.getElementById('tv-hint');
+  var canFs = !!(el.requestFullscreen || el.webkitRequestFullscreen);
+  function isFs() {{ return !!(d.fullscreenElement || d.webkitFullscreenElement); }}
+  function goFs() {{
+    if (isFs()) return;
+    try {{ var r = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen(); if (r && r.catch) r.catch(function () {{}}); }} catch (e) {{}}
+  }}
+  function toggleFs() {{
+    if (!isFs()) return goFs();
+    try {{ d.exitFullscreen ? d.exitFullscreen() : d.webkitExitFullscreen(); }} catch (e) {{}}
+  }}
+  function syncHint() {{ hint.classList.toggle('is-hidden', !canFs || isFs()); setTimeout(fit, 200); }}
+  if (!canFs) hint.textContent = 'Za ceo ekran: Podeli → Dodaj na početni ekran, pa otvori odatle';
+  d.addEventListener('click', goFs);
+  d.addEventListener('keydown', function (e) {{ if (e.key === 'f' || e.key === 'F') toggleFs(); }});
+  d.addEventListener('fullscreenchange', syncHint);
+  d.addEventListener('webkitfullscreenchange', syncHint);
+  // hide the hint after a while (it comes back on mouse move while not full screen)
+  var hintT = setTimeout(function () {{ hint.classList.add('is-hidden'); }}, canFs ? 15000 : 10000);
+
+  // Hide the mouse cursor when it is not moving
+  var idleT;
+  function wake() {{
+    d.body.classList.remove('is-idle'); clearTimeout(idleT);
+    idleT = setTimeout(function () {{ d.body.classList.add('is-idle'); }}, 3000);
+    if (canFs && !isFs()) {{ hint.classList.remove('is-hidden'); clearTimeout(hintT); hintT = setTimeout(function () {{ hint.classList.add('is-hidden'); }}, 8000); }}
+  }}
+  d.addEventListener('mousemove', wake); wake();
+
+  // Keep the screen awake (laptop / phone would otherwise dim and lock)
+  var lock = null;
+  function keepAwake() {{
+    if (!('wakeLock' in navigator) || d.visibilityState !== 'visible') return;
+    navigator.wakeLock.request('screen').then(function (l) {{ lock = l; }}).catch(function () {{}});
+  }}
+  keepAwake();
+  d.addEventListener('visibilitychange', keepAwake);
+  d.addEventListener('click', keepAwake);
+
+  // The TV stays on all day: every 15 min fetch the page again and, if the prices
+  // changed, swap them in place (no reload, so full screen stays on)
+  setInterval(function () {{
+    fetch(location.href.split('#')[0], {{ cache: 'no-store' }}).then(function (r) {{ return r.ok ? r.text() : null; }}).then(function (t) {{
+      if (!t) return;
+      var fresh = new DOMParser().parseFromString(t, 'text/html').getElementById('tv');
+      if (fresh && fresh.innerHTML !== tv.innerHTML) {{ tv.innerHTML = fresh.innerHTML; fit(); }}
+    }}).catch(function () {{}});
+  }}, 15 * 60 * 1000);
+}})();
+</script>
+</body>
+</html>
+'''
+    open(os.path.join(b.OUT, "cenovnik.html"), "w", encoding="utf-8").write(html)
