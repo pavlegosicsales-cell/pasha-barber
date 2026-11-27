@@ -43,6 +43,7 @@ def business_ld(b):
         "email": b.EMAIL,
         "address": {"@type": "PostalAddress", "streetAddress": "Vojvode Stepe 232", "addressLocality": "Beograd",
                     "addressRegion": "Voždovac", "addressCountry": "RS"},
+        "geo": {"@type": "GeoCoordinates", "latitude": 44.7708107, "longitude": 20.4778534},  # OpenStreetMap, Vojvode Stepe 232
         "areaServed": [{"@type": "Place", "name": "Voždovac"}, {"@type": "City", "name": "Beograd"}],
         "priceRange": "800–6.000 RSD", "currenciesAccepted": "RSD", "paymentAccepted": "Gotovina",
         "sameAs": [b.IG, b.TT],

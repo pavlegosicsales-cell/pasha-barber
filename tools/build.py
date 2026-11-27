@@ -490,7 +490,7 @@ def build_index():
     <div class="hero__content">
       <div class="hero__inner">
         <div class="hero__text">
-          <p class="tag hero__in" style="--i:0">Berber studio · Vojvode Stepe 232</p>
+          <p class="tag hero__in" style="--i:0">Berber salon · Vojvode Stepe 232, Voždovac</p>
           <h1 class="h1 hero__title"><span class="hero__w hero__w--inv" style="--i:1">Stil,</span> <span class="hero__w hero__w--inv" style="--i:2">nega</span> <span class="hero__w hero__w--inv" style="--i:3">i</span> <span class="hero__w hero__w--inv" style="--i:4">trenutak</span> <span class="hero__w gold" style="--i:5">samo</span> <span class="hero__w gold" style="--i:6">za</span> <span class="hero__w gold" style="--i:7">vas</span></h1>
         </div>
         {wa_btn(cls="btn btn--solid hero__in", extra=' style="--i:8"', label="Pišite nam na WhatsApp")}
