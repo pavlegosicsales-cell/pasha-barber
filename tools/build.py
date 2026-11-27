@@ -117,7 +117,7 @@ def head(title, desc, canonical, extra=""):
 </head>
 '''
 
-SITE = "https://pasha-barber.vercel.app/"   # live Vercel URL; change here when the own domain is connected
+SITE = "https://www.pashaberber.rs/"   # own domain (www is primary, pashaberber.rs redirects to it)
 
 NAV_ITEMS = [("Početna", "index.html#top", "top"), ("Usluge", "usluge.html", "usluge"), ("Cenovnik", "usluge.html#cenovnik", "cenovnik"),
              ("O nama", "o-nama.html", "o-nama"), ("Blog", "blog.html", "blog"), ("Rezervacije", "rezervacije.html", "rezervacije"), ("Kontakt", "kontakt.html", "kontakt")]

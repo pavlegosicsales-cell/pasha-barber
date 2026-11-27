@@ -3,4 +3,4 @@ Allow: /
 Disallow: /tools/
 Disallow: /apps-script/
 
-Sitemap: https://pasha-barber.vercel.app/sitemap.xml
+Sitemap: https://www.pashaberber.rs/sitemap.xml
