@@ -1483,3 +1483,38 @@ html.has-ccursor input, html.has-ccursor textarea, html.has-ccursor select { cur
 @media (min-width: 1100px) {
   .menu__link--tv { margin-top: 18px; border-top: 1px solid var(--ink-line); font-size: 14px; color: var(--gold-deep); }
 }
+
+/* ---------- Price menu: whole menu on ONE screen (TV in the salon) ----------
+   .is-fit is set by main.js on wide landscape screens (computer/TV) and is
+   always on in cenovnik.html. Same design, only the layout changes: the four
+   categories sit in a 2x2 grid (photo beside the prices) and main.js zooms
+   the block so it fits the screen height exactly. */
+.menu.is-fit { display: flex; flex-direction: column; justify-content: center; min-height: calc(100vh - var(--nav-h)); min-height: calc(100dvh - var(--nav-h));
+  padding-top: 24px; padding-bottom: 24px; scroll-margin-top: var(--nav-h); }
+.menu.is-fit .menu__wrap { display: block; }
+.menu.is-fit .menu__nav { display: none; }
+.menu.is-fit .menu__cats { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 56px; }
+.menu.is-fit .menu__cat { grid-template-columns: minmax(0, 0.62fr) 1fr; gap: 28px; padding: 0; border-top: 0; align-items: stretch; }
+.menu.is-fit .menu__media { aspect-ratio: auto; height: 100%; min-height: 0; max-height: none; position: relative; }
+.menu.is-fit .menu__media img { position: absolute; inset: 0; }
+.menu.is-fit .menu__body { gap: 10px; }
+.menu.is-fit .menu__rows { margin-top: 2px; }
+.menu.is-fit .mrow__name { white-space: nowrap; }
+.menu.is-fit .mrow__rule { min-width: 12px; }
+.menu.is-fit .menu__btn { margin-top: 8px; }
+@media (orientation: portrait) { .menu.is-fit .menu__cats { grid-template-columns: 1fr; } }
+
+/* cenovnik.html: nothing but the menu, filling the screen */
+.tv-page, .tv-page body { background: var(--light); }
+.tv-page .menu.is-fit { min-height: 100vh; min-height: 100dvh; padding: 3vh 3vw; }
+.tv-page .menu__btn { display: none; }
+.tv-page .mrow__go { display: none; }
+.tv-page body.is-idle, .tv-page body.is-idle * { cursor: none; }
+.tv-hint { position: fixed; left: 50%; bottom: 3vh; z-index: 5; transform: translateX(-50%); display: flex; align-items: center; gap: 12px;
+  padding: 12px 24px; border: 1px solid var(--gold); background: var(--bg); color: var(--light);
+  font: 500 clamp(14px, 1.3vw, 22px)/1.3 var(--f-body); cursor: pointer; transition: opacity 0.6s ease; }
+.tv-hint b { color: var(--gold); font-weight: 600; }
+.tv-hint.is-hidden { opacity: 0; pointer-events: none; }
+.tv-page .ccursor { display: none !important; }
+.tv-page.has-ccursor, .tv-page.has-ccursor * { cursor: auto; }
+.tv-page.has-ccursor body.is-idle, .tv-page.has-ccursor body.is-idle * { cursor: none; }

@@ -99,7 +99,8 @@ def build_pages(b):
 
     menu_nav = "".join(f'<a class="menu__link{" is-active" if i == 0 else ""}" href="#{cid}" data-menu-link="{cid}">{label}</a>'
                        for i, (cid, label, *_r) in enumerate(MENU))
-    menu_html = "".join(f'''<article class="menu__cat" id="{cid}" data-menu-cat data-reveal>
+    def menu_cats(reveal=True):
+        return "".join(f'''<article class="menu__cat" id="{cid}" data-menu-cat{" data-reveal" if reveal else ""}>
             <div class="menu__media"><img src="images/web/{img}.jpg" alt="{alt}" loading="lazy"></div>
             <div class="menu__body">
               {tbar(title, "h3")}
@@ -108,6 +109,7 @@ def build_pages(b):
               {b.wa_btn(b.wa(f"Zdravo! Želim da zakažem termin, kategorija: {label}."), "Pišite na WhatsApp", "btn btn--dark menu__btn")}
             </div>
           </article>''' for (cid, label, title, img, alt, lead, rows) in MENU)
+    menu_html = menu_cats()
 
     html = head("Usluge i cene | Paša Berber, Voždovac",
                 "Šišanje, fade, brijanje britvom, royal brijanje, tretmani lica i VIP Pasha spa ritual. Cene i okvirno trajanje svake usluge u salonu Paša Berber.",
@@ -126,7 +128,7 @@ def build_pages(b):
     </div>
   </section>
 
-  <section class="section bg-light menu" id="cenovnik">
+  <section class="section bg-light menu" id="cenovnik" data-menu-fit>
     <div class="wrap menu__wrap">
       <nav class="menu__nav" aria-label="Kategorije usluga">{menu_nav}<a class="menu__link menu__link--tv" href="cenovnik.html">Cenovnik za TV</a></nav>
       <div class="menu__cats">{menu_html}
@@ -141,7 +143,7 @@ def build_pages(b):
 {footer()}
 {SCRIPTS}'''
     write("usluge.html", html)
-    build_tv(b, MENU)
+    build_tv(b, menu_cats(reveal=False))
 
     # ================================================================== O NAMA
     REEL = [("salon-cape", "Priprema", "Pre svakog šišanja", "Berber stavlja ogrtač klijentu u salonu"),
@@ -386,127 +388,38 @@ def write_pattern(b):
     open(os.path.join(b.OUT, "images", "web", "pattern.svg"), "w", encoding="utf-8").write(tile)
 
 
+
 # ==========================================================================
 # TV PRICE LIST (cenovnik.html)
-# For the TV in the salon: the whole price list on ONE screen, no scrolling.
-# Laid out on a fixed 1920x1080 canvas (or 1080x1920 when the screen is
-# portrait) and scaled to fit whatever screen opens it. Same data as the
-# Usluge menu (MENU in build_pages), so prices stay in sync.
+# For the TV in the salon (a computer or phone connected to it): the same
+# price menu as on Usluge, same design, laid out so the WHOLE menu fits on one
+# screen (.menu.is-fit in styles.css + the fit script in main.js).
+# Extra for the TV: full screen on click / F key, screen kept awake, cursor
+# hidden when idle, new prices swapped in by themselves.
 # ==========================================================================
-TV_VIP_LINES = [
-    "Klasično ili fade šišanje · kratka ili duga brada",
-    "Parenje lica (15 min) · maska za lice · topli i hladni peškir",
-    "Masaža lica · masaža ramena masažnim pištoljem",
-    "Krema za lice · stilizovanje kose · miris",
-]
-
-
-def build_tv(b, menu):
-    cats = [(title, rows) for (cid, label, title, *_r, rows) in menu if cid != "vip-ritual"]
-    vip = next(rows[0] for (cid, *_r, rows) in menu if cid == "vip-ritual")
-    TV_TITLES = {"Šišanje i stilizovanje": "Kosa", "Brada i brijanje": "Brada", "Lice i nega": "Lice i nega"}
-
-    def rows_html(rows):
-        out = ""
-        for name, _dur, price, sub in rows:
-            s = f'<span class="tv-row__sub">{sub.replace(", ", " · ")}</span>' if sub else ""
-            out += f'<div class="tv-row"><span class="tv-row__name">{name}</span><span class="tv-row__price">{price}</span>{s}</div>'
-        return out
-
-    cols = "".join(f'<section class="tv-cat"><h2 class="tv-cat__title">{TV_TITLES.get(t, t)}</h2>{rows_html(r)}</section>'
-                   for t, r in cats)
-    vip_lines = "".join(f"<li>{l}</li>" for l in TV_VIP_LINES)
-    html = f'''<!DOCTYPE html>
-<html lang="sr-Latn">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cenovnik | Paša Berber</title>
-<meta name="description" content="Cenovnik salona Paša Berber na jednom ekranu, za prikaz na TV-u u salonu.">
-<meta name="robots" content="noindex">
-<link rel="canonical" href="{b.SITE}usluge.html">
-<meta name="theme-color" content="#000000">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="icon" type="image/png" href="images/web/favicon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&family=Inter:wght@400;500&display=swap&subset=latin-ext" rel="stylesheet">
-<style>
-  :root {{ --gold: #e3bd5a; --gold-line: rgba(227, 189, 90, 0.45); --text: #f3efe6; --muted: rgba(243, 239, 230, 0.72); }}
-  * {{ box-sizing: border-box; margin: 0; padding: 0; }}
-  html, body {{ height: 100%; background: #000; overflow: hidden; }}
-  body {{ color: var(--text); font-family: Inter, system-ui, sans-serif; }}
-  body.is-idle, body.is-idle * {{ cursor: none; }}
-  .tv-stage {{ position: fixed; inset: 0; overflow: hidden; }}
-  .tv {{ position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; padding: 56px 90px 48px; display: flex; flex-direction: column;
-         transform: translate(-50%, -50%); transform-origin: center center; background: #000; }}
-  .tv::before {{ content: ""; position: absolute; inset: 22px; border: 1px solid var(--gold-line); pointer-events: none; }}
-  .tv-head {{ display: flex; align-items: center; gap: 44px; }}
-  .tv-head img {{ width: 150px; height: 150px; border-radius: 50%; }}
-  .tv-head h1 {{ font-family: Cinzel, Georgia, serif; font-weight: 400; font-size: 112px; line-height: 1; color: var(--gold); letter-spacing: 0.01em; }}
-  .tv-cols {{ flex: 1; display: grid; grid-template-columns: 0.9fr 1fr 1.1fr; gap: 0 64px; margin-top: 44px; align-content: start; }}
-  .tv-cat__title {{ display: flex; align-items: center; gap: 24px; margin-bottom: 22px; font-family: Cinzel, Georgia, serif; font-weight: 400;
-                    font-size: 40px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--gold); }}
-  .tv-cat__title::after {{ content: ""; flex: 1; height: 1px; background: var(--gold-line); }}
-  .tv-row {{ display: grid; grid-template-columns: 1fr auto; column-gap: 20px; padding: 14px 0; }}
-  .tv-row__name {{ font-size: 32px; line-height: 1.2; white-space: nowrap; }}
-  .tv-row__price {{ font-size: 32px; line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums; }}
-  .tv-row__sub {{ grid-column: 1 / -1; margin-top: 4px; font-size: 22px; line-height: 1.3; color: var(--muted); }}
-  .tv-vip {{ display: grid; grid-template-columns: auto 1fr; gap: 10px 60px; align-items: center; margin-top: 18px; padding: 30px 44px;
-             border: 1px solid var(--gold-line); background: linear-gradient(180deg, #1d1809, #120f06); }}
-  .tv-vip h2 {{ font-family: Cinzel, Georgia, serif; font-weight: 400; font-size: 44px; line-height: 1.15; color: var(--gold); letter-spacing: 0.02em; }}
-  .tv-vip__price {{ display: block; margin-top: 10px; font-family: Cinzel, Georgia, serif; font-size: 52px; color: var(--gold); white-space: nowrap; }}
-  .tv-vip ul {{ list-style: none; display: grid; gap: 8px; font-size: 27px; line-height: 1.3; color: var(--text); }}
-  .tv-foot {{ display: flex; justify-content: space-between; align-items: center; margin-top: 22px; font-size: 24px; letter-spacing: 0.12em;
-              text-transform: uppercase; color: var(--gold); }}
-  .tv-foot span:last-child {{ text-transform: none; letter-spacing: 0.04em; }}
-
-  .tv-hint {{ position: fixed; left: 50%; bottom: 3vh; z-index: 5; transform: translateX(-50%); display: flex; align-items: center; gap: 14px;
-              padding: 14px 26px; border: 1px solid var(--gold); border-radius: 999px; background: rgba(0, 0, 0, 0.88); color: var(--text);
-              font: 500 clamp(14px, 1.4vw, 22px)/1.3 Inter, system-ui, sans-serif; cursor: pointer; transition: opacity 0.6s ease; }}
-  .tv-hint b {{ color: var(--gold); font-weight: 500; }}
-  .tv-hint.is-hidden {{ opacity: 0; pointer-events: none; }}
-  /* Portrait screen (TV mounted vertically): one column, 1080x1920 canvas */
-  .tv.is-portrait {{ width: 1080px; height: 1920px; padding: 70px 70px 56px; }}
-  .tv.is-portrait .tv-head h1 {{ font-size: 104px; }}
-  .tv.is-portrait .tv-cols {{ grid-template-columns: 1fr; gap: 34px; flex: none; }}
-  .tv.is-portrait .tv-vip {{ grid-template-columns: 1fr; margin-top: auto; }}
-  .tv.is-portrait .tv-vip h2 {{ display: flex; justify-content: space-between; align-items: baseline; gap: 20px; font-size: 40px; white-space: nowrap; }}
-  .tv.is-portrait .tv-vip__price {{ margin-top: 0; font-size: 46px; }}
-</style>
-</head>
-<body>
-<div class="tv-stage">
-  <main class="tv" id="tv">
-    <header class="tv-head">
-      <img src="images/web/logo-400.png" alt="Paša Berber logo" width="150" height="150">
-      <h1>Cenovnik</h1>
-    </header>
-    <div class="tv-cols">{cols}</div>
-    <section class="tv-vip">
-      <h2>{vip[0].upper()}<span class="tv-vip__price">{vip[2]}</span></h2>
-      <ul>{vip_lines}</ul>
-    </section>
-    <footer class="tv-foot"><span>Zakaži svoj termin · {b.PHONE_TXT}</span><span>@pashaberberin</span></footer>
-  </main>
-</div>
+def build_tv(b, cats_html):
+    sprite = b.SPRITE.split('\n<div class="loader"')[0]
+    html = b.head("Cenovnik | Paša Berber",
+                  "Cenovnik salona Paša Berber na jednom ekranu, za prikaz na TV-u u salonu.",
+                  b.SITE + "usluge.html", '<meta name="robots" content="noindex">\n<meta name="mobile-web-app-capable" content="yes">\n'
+                  '<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n')
+    html = html.replace('<html lang="sr-Latn" class="no-js">', '<html lang="sr-Latn" class="no-js tv-page">')
+    html += f'''<body>
+{sprite}
+<main>
+  <section class="section bg-light menu is-fit" id="cenovnik" data-menu-fit="always">
+    <div class="wrap menu__wrap">
+      <div class="menu__cats">{cats_html}
+      </div>
+    </div>
+  </section>
+</main>
 <button class="tv-hint" id="tv-hint" type="button">Klikni bilo gde ili pritisni <b>F</b> za prikaz preko celog ekrana</button>
+<script src="main.js" defer></script>
 <script>
 (function () {{
-  var tv = document.getElementById('tv');
-  function fit() {{
-    var w = window.innerWidth, h = window.innerHeight;
-    tv.classList.toggle('is-portrait', h > w * 1.1);
-    var s = Math.min(w / tv.offsetWidth, h / tv.offsetHeight);
-    tv.style.transform = 'translate(-50%, -50%) scale(' + s + ')';
-  }}
-  window.addEventListener('resize', fit);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
-  fit();
-  // Computer / phone on the TV: full screen with one click, tap or the F key
   var d = document, el = d.documentElement, hint = d.getElementById('tv-hint');
+  el.classList.remove('is-loading');
   var canFs = !!(el.requestFullscreen || el.webkitRequestFullscreen);
   function isFs() {{ return !!(d.fullscreenElement || d.webkitFullscreenElement); }}
   function goFs() {{
@@ -517,16 +430,16 @@ def build_tv(b, menu):
     if (!isFs()) return goFs();
     try {{ d.exitFullscreen ? d.exitFullscreen() : d.webkitExitFullscreen(); }} catch (e) {{}}
   }}
-  function syncHint() {{ hint.classList.toggle('is-hidden', !canFs || isFs()); setTimeout(fit, 200); }}
+  function syncHint() {{ hint.classList.toggle('is-hidden', !canFs || isFs()); }}
   if (!canFs) hint.textContent = 'Za ceo ekran: Podeli → Dodaj na početni ekran, pa otvori odatle';
-  d.addEventListener('click', goFs);
+  // on the TV the rows are not links: a click anywhere means "full screen"
+  d.addEventListener('click', function (e) {{ e.preventDefault(); goFs(); keepAwake(); }}, true);
   d.addEventListener('keydown', function (e) {{ if (e.key === 'f' || e.key === 'F') toggleFs(); }});
   d.addEventListener('fullscreenchange', syncHint);
   d.addEventListener('webkitfullscreenchange', syncHint);
-  // hide the hint after a while (it comes back on mouse move while not full screen)
-  var hintT = setTimeout(function () {{ hint.classList.add('is-hidden'); }}, canFs ? 15000 : 10000);
+  var hintT = setTimeout(function () {{ hint.classList.add('is-hidden'); }}, 15000);
 
-  // Hide the mouse cursor when it is not moving
+  // hide the mouse cursor when it is not moving
   var idleT;
   function wake() {{
     d.body.classList.remove('is-idle'); clearTimeout(idleT);
@@ -535,23 +448,22 @@ def build_tv(b, menu):
   }}
   d.addEventListener('mousemove', wake); wake();
 
-  // Keep the screen awake (laptop / phone would otherwise dim and lock)
-  var lock = null;
+  // keep the screen awake (laptop / phone would otherwise dim and lock)
   function keepAwake() {{
     if (!('wakeLock' in navigator) || d.visibilityState !== 'visible') return;
-    navigator.wakeLock.request('screen').then(function (l) {{ lock = l; }}).catch(function () {{}});
+    navigator.wakeLock.request('screen').catch(function () {{}});
   }}
   keepAwake();
   d.addEventListener('visibilitychange', keepAwake);
-  d.addEventListener('click', keepAwake);
 
-  // The TV stays on all day: every 15 min fetch the page again and, if the prices
+  // the TV stays on all day: every 15 min fetch the page again and, if the prices
   // changed, swap them in place (no reload, so full screen stays on)
   setInterval(function () {{
     fetch(location.href.split('#')[0], {{ cache: 'no-store' }}).then(function (r) {{ return r.ok ? r.text() : null; }}).then(function (t) {{
       if (!t) return;
-      var fresh = new DOMParser().parseFromString(t, 'text/html').getElementById('tv');
-      if (fresh && fresh.innerHTML !== tv.innerHTML) {{ tv.innerHTML = fresh.innerHTML; fit(); }}
+      var fresh = new DOMParser().parseFromString(t, 'text/html').querySelector('.menu__cats');
+      var cur = d.querySelector('.menu__cats');
+      if (fresh && fresh.innerHTML !== cur.innerHTML) {{ cur.innerHTML = fresh.innerHTML; window.dispatchEvent(new Event('resize')); }}
     }}).catch(function () {{}});
   }}, 15 * 60 * 1000);
 }})();

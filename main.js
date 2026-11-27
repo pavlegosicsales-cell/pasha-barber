@@ -330,6 +330,44 @@ const ENDPOINT = 'https://script.google.com/macros/s/AKfycbyCBlWBzBPZYtuCZNhUgm-
     menuCats.forEach((c) => mio.observe(c));
   }
 
+  /* ---------- Price menu fits ONE screen (TV in the salon) ----------
+     Wide landscape screens (a computer on the TV) and cenovnik.html: 2x2 layout
+     (.is-fit, styles.css), then zoom the block so the whole menu is visible
+     without scrolling, also bigger on a large TV. */
+  const fitMenu = document.querySelector('[data-menu-fit]');
+  if (fitMenu) {
+    const always = fitMenu.getAttribute('data-menu-fit') === 'always';
+    const mq = window.matchMedia('(min-width: 1100px) and (orientation: landscape)');
+    const wrap = fitMenu.querySelector('.menu__wrap');
+    const fitIt = () => {
+      const on = always || mq.matches;
+      fitMenu.classList.toggle('is-fit', on);
+      wrap.style.zoom = '';
+      if (!on) return;
+      const cs = getComputedStyle(fitMenu);
+      const navH = always ? 0 : NAV_OFFSET;
+      const availH = window.innerHeight - navH - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      // the layout reflows with the zoom, so search for the largest zoom that still fits
+      const lines = wrap.querySelectorAll('.mrow__line');
+      const fits = (z) => {
+        wrap.style.zoom = String(z);
+        if (wrap.getBoundingClientRect().height > availH) return false;
+        for (const l of lines) if (l.scrollWidth > l.clientWidth + 1) return false; // a name would not fit on its line
+        return true;
+      };
+      let lo = 0.3, hi = always ? 3 : 1.6;
+      if (fits(hi)) lo = hi;
+      else for (let i = 0; i < 10; i++) { const mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
+      wrap.style.zoom = String(Math.floor(lo * 1000) / 1000);
+      if (lenis) lenis.resize();
+    };
+    fitIt();
+    window.addEventListener('resize', fitIt);
+    window.addEventListener('load', fitIt);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitIt);
+    document.querySelectorAll('.menu__media img').forEach((img) => img.addEventListener('load', fitIt));
+  }
+
   /* ---------- In-view videos (sub-pages): play only while on screen ----------
      Safety net: if a clip stalls, ends or gets paused by the browser while it is
      visible, it is restarted, so it never freezes mid-loop. */
