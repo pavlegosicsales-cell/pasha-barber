@@ -79,7 +79,7 @@ def build_pages(b):
           ("Brijanje brade britvom", "30 min", "1.600 RSD", ""),
           ("Royal brijanje", "35–45 min", "2.400 RSD", "Sa toplim peškirom i parom za lice"),
           ("Farbanje brade", "20–30 min", "1.800 RSD", "")]),
-        ("lice", "Lice i nega", "Lice i nega", "towel-chair", "Peškir sa logom na berberskoj stolici",
+        ("lice", "Lice i nega", "Lice i nega", "taper-cut", "Šišanje sa prelazom na potiljku u salonu Paša Berber",
          "Mali predah za kožu posle dugog dana.",
          [("Tretman lica – Facial Spa", "25–30 min", "2.600 RSD", "15 min, piling lica, topli i hladni peškir"),
           ("Maska za lice", "15–20 min", "800 RSD", ""), ("Masaža lica", "15–20 min", "1.000 RSD", "")]),
