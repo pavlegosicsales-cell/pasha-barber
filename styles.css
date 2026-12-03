@@ -1524,3 +1524,5 @@ html.has-ccursor input, html.has-ccursor textarea, html.has-ccursor select { cur
 .mrow__old { margin-right: 6px; font-size: 0.78em; color: rgba(10, 10, 10, 0.45); text-decoration: line-through; }
 .mrow__promo { display: block; margin-top: 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gold-deep); }
 .price__old { margin-right: 8px; font-size: 0.75em; color: rgba(246, 242, 234, 0.45); text-decoration: line-through; }
+.pkg__old { margin-right: 8px; font-size: 0.7em; color: rgba(10, 10, 10, 0.45); text-decoration: line-through; }
+.pkg__promo { margin-top: -6px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gold-deep); }

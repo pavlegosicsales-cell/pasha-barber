@@ -53,17 +53,17 @@ def build_pages(b):
 
     # ================================================================== USLUGE
     FEATURED = [
-        ("towel-1", "Crni peškir sa zlatnim logom Pasha", "Pasha VIP Facial Grooming Treatment", "akcija 6.000 RSD", "90–120 min",
-         ["Šišanje i brada", "Čišćenje lica, piling i ultrazvučni vakuum", "Para, maska za lice i nos, peškiri", "Masaža lica i ramena, ulja i parfem"]),
+        ("towel-1", "Crni peškir sa zlatnim logom Pasha", "Pasha VIP Facial Grooming Treatment", "8.800 RSD", "90–120 min",
+         ["Šišanje i sređivanje brade", "Čišćenje lica, piling i ultrazvučni vakuum", "Para, maska za lice i nos, peškiri i vosak", "Masaža lica i ramena, ulja, krema i parfem"]),
         ("beard-trim-poster", "Oblikovanje brade u salonu Paša Berber", "Royal Pasha brijanje", "2.800 RSD", "45–60 min",
-         ["Pranje brade lux šamponom", "Para i maska za lice i nos", "Masaža lica i ramena"]),
+         ["Pranje brade lux šamponom", "Brijanje britvom", "Para, maska za lice i nos, peškiri", "Ulja, masaža lica i ramena, parfem"]),
         ("interior-2", "Lavaboi i ogledala u salonu", "Kraljevsko šišanje", "3.600 RSD", "60–75 min",
-         ["Para i lux maska za lice i nos", "Topli i hladni peškir", "Masaža, styling i parfem"]),
+         ["Šišanje po vašoj meri", "Para i lux maska za lice i nos", "Topli i hladni peškir, masaža lica i ramena", "Krema, aftershave, styling i parfem"]),
     ]
     from urllib.parse import quote as _q
     pkg_html = "".join(f'''<article class="pkg" data-reveal style="--d:{i*0.08:.2f}s">
           <div class="pkg__media"><img src="images/web/{img}.jpg" alt="{alt}" loading="lazy"><h3 class="pkg__title">{t}</h3></div>
-          <div class="pkg__meta"><span class="pkg__price">{price}</span><span class="pkg__dur">{dur}</span></div>
+          <div class="pkg__meta"><span class="pkg__price">{b.promo_price(t, price, "pkg__old")}</span><span class="pkg__dur">{dur}</span></div>{f'<p class="pkg__promo">{b.PROMO_NOTE}</p>' if t in b.PROMO else ""}
           {checks(items)}
           {b.wa_btn(b.wa_service(t), "Pišite na WhatsApp", "btn btn--dark pkg__btn")}
         </article>''' for i, (img, alt, t, price, dur, items) in enumerate(FEATURED))
@@ -183,8 +183,8 @@ def build_pages(b):
       </div>
       <div class="story__split">
         <div class="story__text" data-reveal>
-          <p class="story__big">A kad poželiš da ostaneš malo duže, tu je naš VIP Pasha Spa tretman. Dok mi sredimo kosu i bradu, posvetimo pažnju tvom licu i masažom opustimo ramena, tvoje je samo da se udobno smestiš i uživaš.</p>
-          {checks(["Topli i hladni peškiri", "15 minuta pare za lice", "Masaža lica i ramena"])}
+          <p class="story__big">A kad poželiš da ostaneš malo duže, tu je naš Pasha VIP Facial Grooming tretman. Dok mi sredimo kosu i bradu, posvetimo pažnju tvom licu i masažom opustimo ramena, tvoje je samo da se udobno smestiš i uživaš.</p>
+          {checks(["Čišćenje lica i ultrazvučni vakuum", "Para, maske i topli i hladni peškiri", "Masaža lica i ramena"])}
         </div>
         <div class="story__media" data-reveal><img src="images/web/sign-wall.jpg" alt="Svetleći znak Pasha Berber na prugastom zidu salona" loading="lazy"></div>
       </div>

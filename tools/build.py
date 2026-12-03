@@ -424,6 +424,8 @@ def slides():
 
 # ---------- Stopwatch ritual section (Taper "K Cut" inspo) ----------
 import math as _m
+# Which of the 15 VIP steps (client's list) each of the 5 phases covers
+RITUAL_STEPS = ["korak 1 od 15", "koraci 2–4 od 15", "koraci 5–7 od 15", "koraci 8–11 od 15", "koraci 12–15 od 15"]
 RITUAL = [
  ("fade-cut", "Fade šišanje iz salona Paša Berber", "Šišanje i brada", "Šišanje i sređivanje brade po vašoj meri. Prvo razgovor, onda makaze."),
  ("chair-closeup", "Berberska stolica sa zlatnim logom", "Čišćenje lica", "Profesionalno čišćenje, električna četka i piling, pa ultrazvučni vakuum za kožu."),
@@ -458,7 +460,7 @@ def stopwatch_svg():
 def stopwatch_section():
     imgs = "".join(f'<img class="sw__img{" is-active" if k == 0 else ""}" src="images/web/{f}.jpg" alt="{alt}" loading="lazy" data-img="{k}">' for k, (f, alt, t, d) in enumerate(RITUAL))
     steps = "".join(f'''<div class="sw__step{" is-active" if k == 0 else ""}" data-step="{k}">
-              <span class="sw__step-num">Korak {k+1:02d} / {len(RITUAL):02d}</span>
+              <span class="sw__step-num">Faza {k+1:02d} / {len(RITUAL):02d} · {RITUAL_STEPS[k]}</span>
               <h3 class="sw__step-title">{t}</h3>
               <p class="sw__step-desc">{d}</p>
             </div>''' for k, (f, alt, t, d) in enumerate(RITUAL))
