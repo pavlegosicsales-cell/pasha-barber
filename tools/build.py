@@ -182,7 +182,7 @@ def footer():
       </div>
       <div class="fcol">
         <h3 class="h4">Usluge</h3>
-        <a href="usluge.html#kosa">Šišanje i stilizovanje</a><a href="usluge.html#brada">Brada i brijanje</a><a href="usluge.html#lice">Tretmani lica</a><a href="usluge.html#vip-ritual">VIP Pasha spa ritual</a><a href="cenovnik.html">Cenovnik za TV</a>
+        <a href="usluge.html#kosa">Šišanje i stilizovanje</a><a href="usluge.html#brada">Brada i brijanje</a><a href="usluge.html#lice">Dodatne usluge</a><a href="usluge.html#vip-ritual">Pasha VIP Facial Grooming</a><a href="cenovnik.html">Cenovnik za TV</a>
       </div>
       <div class="fcol">
         <h3 class="h4">Pravno</h3>
@@ -217,22 +217,28 @@ SCRIPTS = '''<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></sc
 # Step 1 picks categories (multi, VIP is exclusive), step 2 picks the services
 # from those categories (multi), then day, time of day and contact details.
 WIZ_CATS = [
-    ("kosa", "Kosa", "Klasično, fade, makaze, brijanje glave"),
-    ("brada", "Brada", "Kratka i duga brada, britva, royal, farbanje"),
-    ("lice", "Lice i nega", "Facial spa, maska, masaža lica"),
-    ("vip", "VIP Pasha Spa Treatment", "Sve u jednom: kosa, brada i nega lica"),
+    ("kosa", "Šišanje", "Klasično i fade, kraljevsko šišanje"),
+    ("brada", "Brijanje", "Klasično i Royal Pasha brijanje"),
+    ("lice", "Dodatne usluge", "Vosak, maske, topli i hladni peškir"),
+    ("vip", "Pasha VIP Facial Grooming Treatment", "Sve u jednom: kosa, brada i nega lica"),
 ]
 WIZ_SERVICES = {
-    "kosa": [("Klasično šišanje", "30–45 min", "2.800 RSD"), ("Fade šišanje", "30–45 min", "3.200 RSD"),
-             ("Šišanje makazama", "35–45 min", "2.800 RSD"), ("Brijanje glave", "30 min", "1.800 RSD")],
-    "brada": [("Kratka brada", "15–20 min", "1.000 RSD"), ("Duga brada", "20–30 min", "1.400 RSD"),
-              ("Brijanje brade britvom", "30 min", "1.600 RSD"), ("Royal brijanje", "35–45 min", "2.400 RSD"),
-              ("Farbanje brade", "20–30 min", "1.800 RSD")],
-    "lice": [("Tretman lica – Facial Spa", "25–30 min", "2.600 RSD"), ("Maska za lice", "15–20 min", "800 RSD"),
-             ("Masaža lica", "15–20 min", "1.000 RSD")],
-    "vip": [("VIP Pasha Spa Treatment", "90–120 min", "6.000 RSD")],
+    "kosa": [("Klasično šišanje i fade", "30–45 min", "1.900 RSD"), ("Kraljevsko šišanje", "60–75 min", "3.600 RSD")],
+    "brada": [("Klasično brijanje", "30 min", "1.800 RSD"), ("Royal Pasha brijanje", "45–60 min", "2.800 RSD")],
+    "lice": [("Vosak za uši", "5–10 min", "400 RSD"), ("Vosak za nos", "5–10 min", "350 RSD"),
+             ("Maska za lice", "15–20 min", "500 RSD"), ("Topli peškir", "5 min", "400 RSD"),
+             ("Hladni peškir", "5 min", "400 RSD"), ("Maska za nos", "10–15 min", "300 RSD")],
+    "vip": [("Pasha VIP Facial Grooming Treatment", "90–120 min", "8.800 RSD")],
 }
-VIP_INCLUDES = "Klasično ili fade šišanje, kratka ili duga brada, 15 minuta pare za lice, maska, topli i hladni peškir, masaža lica i ramena, krema, styling i miris."
+# Promo prices (client: valid for the first 100 customers). Regular price stays in WIZ_SERVICES.
+PROMO = {"Klasično brijanje": "1.700 RSD", "Pasha VIP Facial Grooming Treatment": "6.000 RSD"}
+PROMO_NOTE = "Akcijska cena za prvih 100 mušterija."
+VIP_INCLUDES = "15 koraka: šišanje i brada, čišćenje i piling lica, ultrazvučni vakuum, para, maska za lice i nos, topli i hladni peškir, vosak za uši i nos, masaža lica i ramena, ulja i serumi, krema, aftershave, parfem i styling."
+
+def promo_price(name, price, old_cls):
+    """'8.800 RSD' -> '<s>8.800</s> 6.000 RSD' when the service has a promo price."""
+    p = PROMO.get(name)
+    return f'<s class="{old_cls}">{price.replace(" RSD", "")}</s> {p}' if p else price
 
 def choice(name, value, sub="", extra=""):
     s = f'<span class="choice__sub">{sub}</span>' if sub else ""
@@ -246,7 +252,8 @@ def wizard():
     for cid, label, _sub in WIZ_CATS:
         opts = ""
         for name, dur, price in WIZ_SERVICES[cid]:
-            sub = f'{dur} · {price}' + (f'<span class="choice__incl">{VIP_INCLUDES}</span>' if cid == "vip" else "")
+            pr = f'{price}, akcija {PROMO[name]}' if name in PROMO else price
+            sub = f'{dur} · {pr}' + (f'<span class="choice__incl">{VIP_INCLUDES}</span>' if cid == "vip" else "")
             opts += choice("usluge", name, sub, f' data-price="{price}" data-dur="{dur}" data-cat="{cid}"')
         groups += f'<div class="svc-group" data-cat="{cid}" hidden><p class="svc-group__title">{label}</p><div class="choices choices--svc">{opts}</div></div>'
     return f'''<form class="wizard" data-wizard data-wa="{WA_NUMBER}" novalidate>
@@ -349,14 +356,16 @@ def contact_section(heading_level="h2", head_title="Zakažite termin", sec_id="k
 # ==========================================================================
 # INDEX
 # ==========================================================================
-PRICES_1 = [("Klasično šišanje", "2.800 RSD"), ("Fade šišanje", "3.200 RSD"), ("Šišanje makazama", "2.800 RSD"), ("Brijanje glave", "1.800 RSD"),
-            ("Kratka brada", "1.000 RSD"), ("Duga brada", "1.400 RSD"), ("Brijanje brade britvom", "1.600 RSD")]
-PRICES_2 = [("Royal brijanje", "2.400 RSD", "Sa toplim peškirom i parom za lice."), ("Farbanje brade", "1.800 RSD", ""),
-            ("Tretman lica – Facial Spa", "2.600 RSD", "15 minuta, piling lica, topli i hladni peškir."),
-            ("Maska za lice", "800 RSD", ""), ("Masaža lica", "1.000 RSD", ""),
-            ("VIP Pasha Spa Treatment", "6.000 RSD", "Klasično ili fade šišanje, kratka ili duga brada, parenje lica (15 min), maska za lice, topli i hladni peškir, masaža lica, masaža ramena masažnim pištoljem, krema za lice, stilizovanje kose i miris.")]
+PRICES_1 = [("Klasično šišanje i fade", "1.900 RSD", "Sa aftershave-om i kolonjskom vodom."), ("Kraljevsko šišanje", "3.600 RSD", "Šišanje, para, maska za lice i nos, peškiri, masaža lica i ramena, krema, aftershave, styling i parfem."),
+            ("Klasično brijanje", "1.800 RSD", "Topli i hladni peškir, aftershave, kolonjska voda, parfem i krema za lice."), ("Royal Pasha brijanje", "2.800 RSD", "Pranje brade lux šamponom, brijanje, para, maska za lice i nos, peškiri, ulja i serum, masaža lica i ramena, parfem."),
+            ("Pasha VIP Facial Grooming Treatment", "8.800 RSD", "15 koraka: šišanje i brada, čišćenje i piling lica, ultrazvučni vakuum, para, maska za lice i nos, topli i hladni peškir, vosak za uši i nos, masaža lica i ramena, ulja i serumi, krema, aftershave, parfem i styling.")]
+PRICES_2 = [("Vosak za uši", "400 RSD", ""), ("Vosak za nos", "350 RSD", ""), ("Maska za lice", "500 RSD", ""),
+            ("Topli peškir", "400 RSD", ""), ("Hladni peškir", "400 RSD", ""), ("Maska za nos", "300 RSD", "")]
 
 def price(name, val, desc="", i=0):
+    if name in PROMO:
+        val = promo_price(name, val, "price__old")
+        desc = (desc + " " if desc else "") + PROMO_NOTE
     d = f'<p class="small price__desc">{desc}</p>' if desc else ""
     return f'<div class="price" data-reveal style="--d:{i*0.05:.2f}s"><div class="price__row"><h3 class="h4 price__name">{name}</h3><span class="price__rule"></span><span class="h4 price__val">{val}</span></div>{d}</div>'
 
@@ -372,7 +381,7 @@ def gallery_items():
     return one + dup
 
 ACC = [
- ("scissors", "Kosa i brada u sigurnim rukama", "Od fade šišanja do klasičnog šišanja makazama i brijanja britvom. Svaki rez radimo pažljivo i bez žurbe, dok ne bude tačno kako treba.",
+ ("scissors", "Kosa i brada u sigurnim rukama", "Od fade i klasičnog šišanja do kraljevskog šišanja i brijanja britvom. Svaki rez radimo pažljivo i bez žurbe, dok ne bude tačno kako treba.",
   f'<video src="images/web/fade-video-1.mp4" poster="images/web/fade-video-1-poster.jpg" muted loop playsinline preload="none" aria-label="Fade šišanje iz salona Paša Berber"></video>'),
  ("couch", "Prostor za predah", "Crno-zlatni salon, udobne berberske stolice i mirna atmosfera. Kod nas je vreme samo za vas, bez gužve i bez žurbe.",
   '<img src="images/web/interior-1.jpg" alt="Enterijer salona sa crno-zlatnim stolicama" loading="lazy">'),
@@ -393,15 +402,15 @@ def acc():
       </div>''')
     return "\n      ".join(out)
 
-TICK_WORDS = ["Šišanje", "Fade", "Brijanje britvom", "Royal brijanje", "Tretman lica", "VIP ritual"]
+TICK_WORDS = ["Šišanje", "Fade", "Kraljevsko šišanje", "Royal Pasha brijanje", "Nega lica", "VIP tretman"]
 def tick_words():
     w = "".join(f'<span class="tick__word">{t}<svg aria-hidden="true"><use href="#i-star"/></svg></span>' for t in TICK_WORDS)
     return w + w
 
 SLIDES = [
- ("towel-1", "Crni peškir sa zlatnim logom Pasha", "VIP Pasha Spa Treatment (6.000 RSD)", "Klasično ili fade šišanje, kratka ili duga brada, 15 minuta pare za lice, maska, topli i hladni peškir, masaža lica i ramena, krema, styling i miris.", "Zakaži VIP ritual"),
- ("towel-2", "Peškir sa vezenim zlatnim logom", "Royal brijanje (2.400 RSD)", "Brijanje britvom uz topli peškir i paru za lice. Klasičan berberski ritual za glatko i negovano lice.", "Zakaži brijanje"),
- ("interior-2", "Lavaboi i ogledala u salonu", "Facial spa tretman (2.600 RSD)", "Petnaest minuta tretmana lica, piling i smena toplog i hladnog peškira. Koža odmorna, vi takođe.", "Zakaži tretman"),
+ ("towel-1", "Crni peškir sa zlatnim logom Pasha", "Pasha VIP Facial Grooming Treatment (akcija 6.000 RSD)", "Petnaest koraka nege, od šišanja i brade do čišćenja lica, maski, masaže i parfema. Redovna cena 8.800 RSD, akcija za prvih 100 mušterija.", "Zakaži VIP tretman"),
+ ("towel-2", "Peškir sa vezenim zlatnim logom", "Royal Pasha brijanje (2.800 RSD)", "Pranje brade lux šamponom, brijanje, para i maska za lice i nos, topli i hladni peškir, ulja, masaža i parfem.", "Zakaži brijanje"),
+ ("interior-2", "Lavaboi i ogledala u salonu", "Kraljevsko šišanje (3.600 RSD)", "Šišanje uz paru i lux masku za lice i nos, tople i hladne peškire, masažu lica i ramena, kremu, styling i parfem.", "Zakaži šišanje"),
 ]
 def slides():
     s = "".join(f'''<article class="slide" aria-roledescription="slajd" aria-label="{i+1} od {len(SLIDES)}">
@@ -416,11 +425,11 @@ def slides():
 # ---------- Stopwatch ritual section (Taper "K Cut" inspo) ----------
 import math as _m
 RITUAL = [
- ("fade-cut", "Fade šišanje iz salona Paša Berber", "Kosa i brada", "Klasično ili fade šišanje po vašoj meri, pa kratka ili duga brada. Prvo razgovor, onda makaze."),
- ("chair-closeup", "Berberska stolica sa zlatnim logom", "Brada", "Oblikovanje brade, kratke ili duge. Čiste linije, bez žurbe."),
- ("towel-1", "Crni peškir sa zlatnim logom", "Para i maska", "Petnaest minuta pare za lice, zatim maska koja smiruje i osvežava kožu."),
- ("towel-chair", "Peškir sa logom na berberskoj stolici", "Peškiri i masaža", "Topli pa hladni peškir, masaža lica i masaža ramena pištoljem."),
- ("interior-1", "Crno-zlatni enterijer salona", "Krema, styling i miris", "Krema za lice, završni styling i miris. Ustajete iz stolice sređeni i odmorni."),
+ ("fade-cut", "Fade šišanje iz salona Paša Berber", "Šišanje i brada", "Šišanje i sređivanje brade po vašoj meri. Prvo razgovor, onda makaze."),
+ ("chair-closeup", "Berberska stolica sa zlatnim logom", "Čišćenje lica", "Profesionalno čišćenje, električna četka i piling, pa ultrazvučni vakuum za kožu."),
+ ("towel-1", "Crni peškir sa zlatnim logom", "Para i maske", "Topla para na lice, piling tretman, zatim profesionalna maska za lice i nos."),
+ ("towel-chair", "Peškir sa logom na berberskoj stolici", "Peškiri, vosak i masaža", "Topli pa hladni peškir, vosak za uši i nos, masaža lica i masaža ramena pištoljem."),
+ ("interior-1", "Crno-zlatni enterijer salona", "Ulja, krema i parfem", "Ulje i serum za bradu i kosu, hidratantna krema, aftershave, parfem i styling."),
 ]
 
 def stopwatch_svg():
@@ -453,11 +462,11 @@ def stopwatch_section():
               <h3 class="sw__step-title">{t}</h3>
               <p class="sw__step-desc">{d}</p>
             </div>''' for k, (f, alt, t, d) in enumerate(RITUAL))
-    return f'''<section class="sw" data-sw aria-label="VIP Pasha ritual, korak po korak">
+    return f'''<section class="sw" data-sw aria-label="Pasha VIP tretman, korak po korak">
     <div class="sw__sticky">
       <div class="sw__head">
-        <p class="tag">VIP Pasha ritual</p>
-        <h2 class="sw__title">VIP ritual, <span class="gold">bez žurbe.</span></h2>
+        <p class="tag">Pasha VIP Facial Grooming</p>
+        <h2 class="sw__title">VIP tretman, <span class="gold">bez žurbe.</span></h2>
       </div>
       <div class="sw__row">
         <div class="sw__watch">
@@ -477,7 +486,7 @@ def build_index():
     hours = "".join(f"<span>{h}</span>" for h in HOURS)
     sl, dots = slides()
     html = head("Berber salon Voždovac | Paša Berber",
-                "Paša Berber, berber salon u Vojvode Stepe 232 na Voždovcu. Šišanje, fade, brijanje britvom, tretmani lica i VIP Pasha spa ritual. Zakažite termin.",
+                "Paša Berber, berber salon u Vojvode Stepe 232 na Voždovcu. Šišanje i fade, kraljevsko šišanje, klasično i Royal Pasha brijanje i Pasha VIP Facial Grooming tretman. Zakažite termin.",
                 SITE)
     html += f'''<body id="top">
 {SPRITE}
@@ -506,8 +515,8 @@ def build_index():
         <div class="walk__block">
           <div class="walk__text"><p class="walk__lead">Smešten u srcu Voždovca, Paša Berber spaja berberski zanat i negu za muškarce koji cene kvalitet. Kod nas nije reč samo o šišanju, već o stilu, nezi i trenutku samo za vas.</p></div>
           <div class="walk__inner">
-            <p class="walk__sub">Za one koji žele potpuni predah, tu je naš VIP ritual: topli i hladni peškiri, para za lice, maske i opuštajuća masaža vrata, glave i lica.</p>
-            <a class="walk__btn" href="#vip"><span>Pogledaj VIP ritual</span><svg class="walk__btn-ico" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M1 18.5L18.5 1" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M1 1L18.5 1L18.5 18.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            <p class="walk__sub">Za one koji žele potpuni predah, tu je naš Pasha VIP Facial Grooming tretman: čišćenje lica, para, maske, topli i hladni peškiri i opuštajuća masaža lica i ramena.</p>
+            <a class="walk__btn" href="#vip"><span>Pogledaj VIP tretman</span><svg class="walk__btn-ico" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M1 18.5L18.5 1" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M1 1L18.5 1L18.5 18.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
           </div>
         </div>
       </div>
@@ -575,11 +584,11 @@ def build_index():
   <section class="section bg-dark pricing" id="cenovnik">
     <div class="sec-head" data-reveal>
       <div class="sec-head__title"><p class="tag">Cenovnik</p><h2 class="h2">Naše cene</h2></div>
-      <p class="sec-head__text">Sve usluge i cene na jednom mestu, izražene u dinarima. Za VIP ritual izdvojite od 90 do 120 minuta.</p>
+      <p class="sec-head__text">Sve usluge i cene na jednom mestu, izražene u dinarima. Za VIP tretman izdvojite od 90 do 120 minuta.</p>
     </div>
     <div class="pricing__cols">
       <div class="pricing__list">
-        {"".join(price(n, v, i=i) for i, (n, v) in enumerate(PRICES_1))}
+        {"".join(price(n, v, d, i=i) for i, (n, v, d) in enumerate(PRICES_1))}
       </div>
       <div class="pricing__list">
         {"".join(price(n, v, d, i=i) for i, (n, v, d) in enumerate(PRICES_2))}
@@ -655,10 +664,10 @@ def build_index():
   <!-- STATS -->
   <section class="section bg-dark stats" aria-label="Paša Berber u brojevima">
     <div class="stats__grid">
-      <div class="stat" data-reveal><span class="stat__num"><span data-count="800">800</span><small>RSD</small></span><span class="stat__label">Početna cena usluge. VIP ritual je 6.000 RSD.</span></div>
+      <div class="stat" data-reveal><span class="stat__num"><span data-count="1900">1.900</span><small>RSD</small></span><span class="stat__label">Klasično šišanje i fade, sa aftershave-om i kolonjskom vodom.</span></div>
       <div class="stat" data-reveal style="--d:.06s"><span class="stat__num">30–45<small>min</small></span><span class="stat__label">Koliko okvirno traje jedno šišanje.</span></div>
-      <div class="stat" data-reveal style="--d:.12s"><span class="stat__num">90–120<small>min</small></span><span class="stat__label">Koliko traje VIP Pasha spa ritual, od pranja do mirisa.</span></div>
-      <div class="stat" data-reveal style="--d:.18s"><span class="stat__num"><span data-count="15">15</span><small>min</small></span><span class="stat__label">Pare za lice u VIP ritualu, pre brijanja i maske.</span></div>
+      <div class="stat" data-reveal style="--d:.12s"><span class="stat__num">90–120<small>min</small></span><span class="stat__label">Koliko traje Pasha VIP Facial Grooming tretman.</span></div>
+      <div class="stat" data-reveal style="--d:.18s"><span class="stat__num"><span data-count="15">15</span><small>koraka</small></span><span class="stat__label">Nege u VIP tretmanu, od šišanja do parfema.</span></div>
     </div>
   </section>
 
@@ -671,7 +680,7 @@ def build_index():
   </section>
 
   <!-- VIP SLIDESHOW -->
-  <section class="vip" id="vip" aria-label="VIP ritual i izdvojene usluge">
+  <section class="vip" id="vip" aria-label="VIP tretman i izdvojene usluge">
     <div class="slides" data-slides data-reveal>
       <div class="slides__track">
         {sl}

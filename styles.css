@@ -1500,6 +1500,7 @@ html.has-ccursor input, html.has-ccursor textarea, html.has-ccursor select { cur
 .menu.is-fit .menu__body { gap: 10px; }
 .menu.is-fit .menu__rows { margin-top: 2px; }
 .menu.is-fit .mrow__name { white-space: nowrap; }
+.menu.is-fit .mrow--long .mrow__name { white-space: normal; }
 .menu.is-fit .mrow__rule { min-width: 12px; }
 .menu.is-fit .menu__btn { margin-top: 8px; }
 @media (orientation: portrait) { .menu.is-fit .menu__cats { grid-template-columns: 1fr; } }
@@ -1518,3 +1519,8 @@ html.has-ccursor input, html.has-ccursor textarea, html.has-ccursor select { cur
 .tv-page .ccursor { display: none !important; }
 .tv-page.has-ccursor, .tv-page.has-ccursor * { cursor: auto; }
 .tv-page.has-ccursor body.is-idle, .tv-page.has-ccursor body.is-idle * { cursor: none; }
+
+/* ---------- Promo price (first 100 customers): old price struck through ---------- */
+.mrow__old { margin-right: 6px; font-size: 0.78em; color: rgba(10, 10, 10, 0.45); text-decoration: line-through; }
+.mrow__promo { display: block; margin-top: 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gold-deep); }
+.price__old { margin-right: 8px; font-size: 0.75em; color: rgba(246, 242, 234, 0.45); text-decoration: line-through; }

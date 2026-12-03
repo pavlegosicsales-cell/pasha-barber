@@ -37,7 +37,7 @@ def business_ld(b):
     ld = {
         "@context": "https://schema.org", "@type": "BarberShop", "@id": site + "#salon",
         "name": "Paša Berber", "url": site,
-        "description": "Berber salon na Voždovcu: šišanje, fade, brijanje britvom, royal brijanje, tretmani lica i VIP Pasha spa ritual.",
+        "description": "Berber salon na Voždovcu: klasično šišanje i fade, kraljevsko šišanje, klasično i Royal Pasha brijanje i Pasha VIP Facial Grooming tretman.",
         "image": [site + "images/web/og-image.jpg", site + "images/web/hero.jpg", site + "images/web/interior-1.jpg"],
         "logo": site + "images/web/logo-400.png",
         "email": b.EMAIL,
@@ -45,7 +45,7 @@ def business_ld(b):
                     "addressRegion": "Voždovac", "addressCountry": "RS"},
         "geo": {"@type": "GeoCoordinates", "latitude": 44.7708107, "longitude": 20.4778534},  # OpenStreetMap, Vojvode Stepe 232
         "areaServed": [{"@type": "Place", "name": "Voždovac"}, {"@type": "City", "name": "Beograd"}],
-        "priceRange": "800–6.000 RSD", "currenciesAccepted": "RSD", "paymentAccepted": "Gotovina",
+        "priceRange": "300–8.800 RSD", "currenciesAccepted": "RSD", "paymentAccepted": "Gotovina",
         "sameAs": [b.IG, b.TT],
         "hasMap": b.MAPS,
         "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Cenovnik", "itemListElement": offers},

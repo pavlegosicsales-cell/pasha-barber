@@ -47,18 +47,18 @@ def build_pages(b):
         one = "".join(f'<span class="mq__word">{w}<svg aria-hidden="true"><use href="#i-star"/></svg></span>' for w in words)
         return f'<div class="mq" aria-hidden="true"><div class="mq__track">{one}{one}</div></div>'
 
-    TICK = ["Šišanje", "Fade", "Brijanje britvom", "Royal brijanje", "Tretman lica", "VIP ritual"]
+    TICK = ["Šišanje", "Fade", "Kraljevsko šišanje", "Royal Pasha brijanje", "Nega lica", "VIP tretman"]
     hours_rows = "".join(
         f'<div class="hours__row"><span>{h.split(":", 1)[0]}</span><span>{h.split(":", 1)[1].strip()}</span></div>' for h in HOURS)
 
     # ================================================================== USLUGE
     FEATURED = [
-        ("towel-1", "Crni peškir sa zlatnim logom Pasha", "VIP Pasha Spa Treatment", "6.000 RSD", "90–120 min",
-         ["Šišanje i brada", "15 minuta pare za lice", "Maska, topli i hladni peškir", "Masaža lica i ramena"]),
-        ("beard-trim-poster", "Oblikovanje brade u salonu Paša Berber", "Royal brijanje", "2.400 RSD", "35–45 min",
-         ["Topli peškir", "Para za lice", "Brijanje britvom"]),
-        ("interior-2", "Lavaboi i ogledala u salonu", "Tretman lica – Facial Spa", "2.600 RSD", "25–30 min",
-         ["Piling lica", "Topli peškir", "Hladni peškir"]),
+        ("towel-1", "Crni peškir sa zlatnim logom Pasha", "Pasha VIP Facial Grooming Treatment", "akcija 6.000 RSD", "90–120 min",
+         ["Šišanje i brada", "Čišćenje lica, piling i ultrazvučni vakuum", "Para, maska za lice i nos, peškiri", "Masaža lica i ramena, ulja i parfem"]),
+        ("beard-trim-poster", "Oblikovanje brade u salonu Paša Berber", "Royal Pasha brijanje", "2.800 RSD", "45–60 min",
+         ["Pranje brade lux šamponom", "Para i maska za lice i nos", "Masaža lica i ramena"]),
+        ("interior-2", "Lavaboi i ogledala u salonu", "Kraljevsko šišanje", "3.600 RSD", "60–75 min",
+         ["Para i lux maska za lice i nos", "Topli i hladni peškir", "Masaža, styling i parfem"]),
     ]
     from urllib.parse import quote as _q
     pkg_html = "".join(f'''<article class="pkg" data-reveal style="--d:{i*0.08:.2f}s">
@@ -69,30 +69,32 @@ def build_pages(b):
         </article>''' for i, (img, alt, t, price, dur, items) in enumerate(FEATURED))
 
     MENU = [
-        ("kosa", "Kosa", "Šišanje i stilizovanje", "fade-cut", "Fade šišanje iz salona Paša Berber",
+        ("kosa", "Šišanje", "Šišanje i stilizovanje", "fade-cut", "Fade šišanje iz salona Paša Berber",
          "Svako šišanje počinje razgovorom o tome kako volite da nosite kosu.",
-         [("Klasično šišanje", "30–45 min", "2.800 RSD", ""), ("Fade šišanje", "30–45 min", "3.200 RSD", ""),
-          ("Šišanje makazama", "35–45 min", "2.800 RSD", ""), ("Brijanje glave", "30 min", "1.800 RSD", "")]),
-        ("brada", "Brada", "Brada i brijanje", "chair-closeup", "Berberska stolica sa zlatnim logom na naslonu",
-         "Topao peškir, blaga para i britva, bez žurbe.",
-         [("Kratka brada", "15–20 min", "1.000 RSD", ""), ("Duga brada", "20–30 min", "1.400 RSD", ""),
-          ("Brijanje brade britvom", "30 min", "1.600 RSD", ""),
-          ("Royal brijanje", "35–45 min", "2.400 RSD", "Sa toplim peškirom i parom za lice"),
-          ("Farbanje brade", "20–30 min", "1.800 RSD", "")]),
-        ("lice", "Lice i nega", "Lice i nega", "taper-cut", "Šišanje sa prelazom na potiljku u salonu Paša Berber",
-         "Mali predah za kožu posle dugog dana.",
-         [("Tretman lica – Facial Spa", "25–30 min", "2.600 RSD", "15 min, piling lica, topli i hladni peškir"),
-          ("Maska za lice", "15–20 min", "800 RSD", ""), ("Masaža lica", "15–20 min", "1.000 RSD", "")]),
-        ("vip-ritual", "VIP ritual", "VIP Pasha Spa Treatment", "interior-3", "Stolica i radno mesto u crno-zlatnom enterijeru",
-         "Za dane kada želite da ostanete malo duže. Kompletan ritual, od šišanja do završnog mirisa.",
-         [("VIP Pasha Spa Treatment", "90–120 min", "6.000 RSD",
-           "Klasično ili fade šišanje, kratka ili duga brada, parenje lica (15 min), maska za lice, topli i hladni peškir, masaža lica, masaža ramena masažnim pištoljem, krema za lice, stilizovanje kose i miris.")]),
+         [("Klasično šišanje i fade", "30–45 min", "1.900 RSD", "Sa aftershave-om i kolonjskom vodom"),
+          ("Kraljevsko šišanje", "60–75 min", "3.600 RSD", "Šišanje, para na lice, lux maska za lice i nos, topli i hladni peškir, opuštajuća masaža lica, masaža ramena električnim maserom, hidratantna krema za lice, aftershave i kolonjska voda, styling i parfem")]),
+        ("brada", "Brijanje", "Brada i brijanje", "chair-closeup", "Berberska stolica sa zlatnim logom na naslonu",
+         "Topao peškir, para i britva, bez žurbe.",
+         [("Klasično brijanje", "30 min", "1.800 RSD", "Topli i hladni peškir, aftershave, kolonjska voda, parfem i krema za lice"),
+          ("Royal Pasha brijanje", "45–60 min", "2.800 RSD", "Pranje brade lux šamponom za bradu, brijanje, para na lice, profesionalna maska za lice i nos, topli i hladni peškir, ulja i serum za rast brade, krema za lice i masaža, masaža ramena električnim pištoljem, aftershave, kolonjska voda i parfem")]),
+        ("lice", "Dodatne usluge", "Dodatne usluge", "taper-cut", "Šišanje sa prelazom na potiljku u salonu Paša Berber",
+         "Dodajte uz bilo koju uslugu.",
+         [("Vosak za uši", "5–10 min", "400 RSD", ""), ("Vosak za nos", "5–10 min", "350 RSD", ""),
+          ("Maska za lice", "15–20 min", "500 RSD", ""), ("Topli peškir", "5 min", "400 RSD", ""),
+          ("Hladni peškir", "5 min", "400 RSD", ""), ("Maska za nos", "10–15 min", "300 RSD", "")]),
+        ("vip-ritual", "VIP tretman", "Pasha VIP Facial Grooming Treatment", "interior-3", "Stolica i radno mesto u crno-zlatnom enterijeru",
+         "Za dane kada želite da ostanete malo duže. Petnaest koraka nege, od šišanja do parfema.",
+         [("Pasha VIP Facial Grooming Treatment", "90–120 min", "8.800 RSD", "Šišanje i sređivanje brade, profesionalno čišćenje lica, nežno čišćenje električnom četkom i piling lica, ultrazvučni vakuum za kožu, topla para na lice, profesionalni piling tretman, profesionalna maska za lice i nos, topli i hladni peškir, čišćenje ušiju i nosa toplim voskom, opuštajuća masaža lica (3–5 min), masaža ramena pištoljem (5 min), ulje i serum za bradu, ulje sa keratinom i serum za rast kose, hidratantna krema za lice, aftershave, kolonjska voda, parfem i stilizovanje kose")]),
     ]
 
     def mrow(name, dur, price, sub):
         s = f'<span class="mrow__sub">{sub}</span>' if sub else ""
+        if name in b.PROMO:
+            s += f'<span class="mrow__promo">{b.PROMO_NOTE}</span>'
+            price = b.promo_price(name, price, "mrow__old")
         from urllib.parse import quote
-        return (f'<a class="mrow" href="{b.wa_service(name)}" target="_blank" rel="noopener" aria-label="Zakaži na WhatsApp: {name}, {price}">'
+        cls = "mrow mrow--long" if len(name) > 26 else "mrow"  # long names may wrap in the one-screen layout
+        return (f'<a class="{cls}" href="{b.wa_service(name)}" target="_blank" rel="noopener" aria-label="Zakaži na WhatsApp: {name}, {b.PROMO.get(name, price)}">'
                 f'<span class="mrow__line"><span class="mrow__name">{name}</span><span class="mrow__rule"></span>'
                 f'<span class="mrow__dur">{dur}</span><span class="mrow__price">{price}</span>'
                 f'<span class="mrow__go">{ic("caret")}</span></span>{s}</a>')
@@ -112,7 +114,7 @@ def build_pages(b):
     menu_html = menu_cats()
 
     html = head("Usluge i cene | Paša Berber, Voždovac",
-                "Šišanje, fade, brijanje britvom, royal brijanje, tretmani lica i VIP Pasha spa ritual. Cene i okvirno trajanje svake usluge u salonu Paša Berber.",
+                "Klasično šišanje i fade, kraljevsko šišanje, klasično i Royal Pasha brijanje, dodatne usluge i Pasha VIP Facial Grooming tretman. Cene i okvirno trajanje.",
                 SITE + "usluge.html")
     html += f'''<body>
 {SPRITE}
@@ -156,7 +158,7 @@ def build_pages(b):
         </figure>''' for i, (f, t, s, a) in enumerate(REEL))
 
     html = head("O nama | Paša Berber, berber salon na Voždovcu",
-                "Paša Berber je berber salon u Vojvode Stepe 232 na Voždovcu. Razgovor pre šišanja, topao peškir, britva i VIP spa ritual za muškarce koji vole da uživaju.",
+                "Paša Berber je berber salon u Vojvode Stepe 232 na Voždovcu. Razgovor pre šišanja, topao peškir, britva i VIP tretman lica za muškarce koji vole da uživaju.",
                 SITE + "o-nama.html")
     html += f'''<body>
 {SPRITE}
@@ -224,7 +226,7 @@ def build_pages(b):
     # ============================================================= REZERVACIJE
     FAQ = [
         ("Da li moram da znam koju frizuru želim?", "Ne morate. Svako šišanje počinje razgovorom o tome kako volite da nosite kosu i bradu, pa zajedno odlučimo."),
-        ("Koliko traje termin?", 'Zavisi od usluge. Većina šišanja traje 30 do 45 minuta, a VIP Pasha spa ritual 90 do 120 minuta. Trajanje svake usluge piše na stranici <a href="usluge.html">Usluge</a>.'),
+        ("Koliko traje termin?", 'Zavisi od usluge. Klasično šišanje i fade traju 30 do 45 minuta, a Pasha VIP Facial Grooming tretman 90 do 120 minuta. Trajanje svake usluge piše na stranici <a href="usluge.html">Usluge</a>.'),
         ("Kako mogu da platim?", "Za sada plaćanje u salonu primamo samo u gotovini."),
         ("Šta ako ne mogu da dođem?", f'Javite nam se što pre na <a href="{b.wa()}" target="_blank" rel="noopener">WhatsApp</a> ili telefonom, pa ćemo zajedno naći novi termin.'),
     ]
@@ -234,7 +236,7 @@ def build_pages(b):
         </div>''' for i, (q, a) in enumerate(FAQ))
 
     html = head("Zakažite termin | Paša Berber, Voždovac",
-                "Zakažite šišanje, brijanje ili VIP Pasha spa ritual u salonu Paša Berber. Izaberite uslugu, dan i doba dana, a mi vas zovemo da potvrdimo tačan termin.",
+                "Zakažite šišanje, brijanje ili Pasha VIP Facial Grooming tretman u salonu Paša Berber. Izaberite uslugu, dan i doba dana, a mi vas zovemo da potvrdimo tačan termin.",
                 SITE + "rezervacije.html")
     html += f'''<body>
 {SPRITE}
@@ -338,7 +340,7 @@ def build_pages(b):
           </label>
           <label class="field msg__wide" data-required>
             <span class="field__label">Poruka</span>
-            <textarea name="poruka" rows="4" placeholder="Npr. koliko traje šišanje makazama?"></textarea>
+            <textarea name="poruka" rows="4" placeholder="Npr. koliko traje kraljevsko šišanje?"></textarea>
             <span class="field__err">Napišite poruku.</span>
           </label>
         </div>

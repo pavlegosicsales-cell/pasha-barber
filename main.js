@@ -402,7 +402,7 @@ const ENDPOINT = 'https://script.google.com/macros/s/AKfycbyCBlWBzBPZYtuCZNhUgm-
         const el = en.target; const end = parseInt(el.dataset.count, 10); const t0 = performance.now(); const dur = 1600;
         const step = (now) => {
           const k = easeOut(clamp((now - t0) / dur));
-          el.textContent = Math.round(end * k);
+          el.textContent = Math.round(end * k).toLocaleString('de-DE'); // 1900 -> 1.900
           if (k < 1) requestAnimationFrame(step);
         };
         el.textContent = '0';
