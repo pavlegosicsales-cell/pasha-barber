@@ -1520,9 +1520,25 @@ html.has-ccursor input, html.has-ccursor textarea, html.has-ccursor select { cur
 .tv-page.has-ccursor, .tv-page.has-ccursor * { cursor: auto; }
 .tv-page.has-ccursor body.is-idle, .tv-page.has-ccursor body.is-idle * { cursor: none; }
 
-/* ---------- Promo price (first 100 customers): old price struck through ---------- */
-.mrow__old { margin-right: 6px; font-size: 0.78em; color: rgba(10, 10, 10, 0.45); text-decoration: line-through; }
-.mrow__promo { display: block; margin-top: 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gold-deep); }
-.price__old { margin-right: 8px; font-size: 0.75em; color: rgba(246, 242, 234, 0.45); text-decoration: line-through; }
-.pkg__old { margin-right: 8px; font-size: 0.7em; color: rgba(10, 10, 10, 0.45); text-decoration: line-through; }
-.pkg__promo { margin-top: -6px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gold-deep); }
+/* ---------- Promo price (first 100 customers) ----------
+   Gold "AKCIJA" badge beside the name, old price struck through, gold note. */
+.promo-badge { display: inline-flex; align-items: center; flex: none; margin-left: 10px; padding: 4px 8px 3px; background: var(--gold); color: var(--ink);
+  font-family: var(--f-body); font-size: 11px; font-weight: 700; line-height: 1; letter-spacing: 0.12em; text-transform: uppercase; vertical-align: middle; }
+.mrow__name + .promo-badge { margin-left: -2px; }
+.pkg__price .promo-badge { margin: 0 12px 0 0; font-size: 12px; padding: 5px 9px 4px; vertical-align: 0.2em; }
+.promo-note { display: inline-flex; align-items: center; gap: 7px; width: fit-content; padding: 5px 10px; border: 1px solid var(--gold);
+  font-size: 12px; font-weight: 600; letter-spacing: 0.04em; line-height: 1.2; }
+.promo-note .icon { flex: none; width: 12px; height: 12px; color: var(--gold); }
+.mrow__promo { display: flex; margin-top: 8px; background: rgba(255, 203, 33, 0.16); color: var(--ink); }
+.mrow__promo .icon { color: var(--gold-deep); }
+.pkg__promo { margin-top: -4px; background: rgba(255, 203, 33, 0.16); color: var(--ink); }
+.pkg__promo .icon { color: var(--gold-deep); }
+.price__promo { margin-top: 10px; background: rgba(255, 203, 33, 0.1); color: var(--gold); }
+.mrow__old, .pkg__old, .price__old { margin-right: 8px; font-size: 0.75em; text-decoration: line-through; text-decoration-thickness: 2px; }
+.mrow__old, .pkg__old { color: rgba(10, 10, 10, 0.5); text-decoration-color: rgba(10, 10, 10, 0.6); }
+.price__old { color: rgba(246, 242, 234, 0.55); text-decoration-color: rgba(246, 242, 234, 0.7); }
+@media (max-width: 809px) {
+  /* phones: no room for the badge on the price line, the gold note below says it */
+  .mrow__line .promo-badge { display: none; }
+  .mrow__name { min-width: 0; }
+}

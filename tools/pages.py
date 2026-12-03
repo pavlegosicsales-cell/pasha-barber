@@ -63,7 +63,7 @@ def build_pages(b):
     from urllib.parse import quote as _q
     pkg_html = "".join(f'''<article class="pkg" data-reveal style="--d:{i*0.08:.2f}s">
           <div class="pkg__media"><img src="images/web/{img}.jpg" alt="{alt}" loading="lazy"><h3 class="pkg__title">{t}</h3></div>
-          <div class="pkg__meta"><span class="pkg__price">{b.promo_price(t, price, "pkg__old")}</span><span class="pkg__dur">{dur}</span></div>{f'<p class="pkg__promo">{b.PROMO_NOTE}</p>' if t in b.PROMO else ""}
+          <div class="pkg__meta"><span class="pkg__price">{b.PROMO_BADGE if t in b.PROMO else ""}{b.promo_price(t, price, "pkg__old")}</span><span class="pkg__dur">{dur}</span></div>{b.promo_note("pkg__promo") if t in b.PROMO else ""}
           {checks(items)}
           {b.wa_btn(b.wa_service(t), "Pišite na WhatsApp", "btn btn--dark pkg__btn")}
         </article>''' for i, (img, alt, t, price, dur, items) in enumerate(FEATURED))
@@ -90,12 +90,13 @@ def build_pages(b):
     def mrow(name, dur, price, sub):
         s = f'<span class="mrow__sub">{sub}</span>' if sub else ""
         if name in b.PROMO:
-            s += f'<span class="mrow__promo">{b.PROMO_NOTE}</span>'
+            s += b.promo_note("mrow__promo")
             price = b.promo_price(name, price, "mrow__old")
         from urllib.parse import quote
         cls = "mrow mrow--long" if len(name) > 26 else "mrow"  # long names may wrap in the one-screen layout
-        return (f'<a class="{cls}" href="{b.wa_service(name)}" target="_blank" rel="noopener" aria-label="Zakaži na WhatsApp: {name}, {b.PROMO.get(name, price)}">'
-                f'<span class="mrow__line"><span class="mrow__name">{name}</span><span class="mrow__rule"></span>'
+        badge = b.PROMO_BADGE if name in b.PROMO else ""
+        return (f'<a class="{cls}" href="{b.wa_service(name)}" target="_blank" rel="noopener" aria-label="Zakaži na WhatsApp: {name}, {"akcija " + b.PROMO[name] if name in b.PROMO else price}">'
+                f'<span class="mrow__line"><span class="mrow__name">{name}</span>{badge}<span class="mrow__rule"></span>'
                 f'<span class="mrow__dur">{dur}</span><span class="mrow__price">{price}</span>'
                 f'<span class="mrow__go">{ic("caret")}</span></span>{s}</a>')
 

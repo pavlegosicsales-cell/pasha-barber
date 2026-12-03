@@ -233,6 +233,9 @@ WIZ_SERVICES = {
 # Promo prices (client: valid for the first 100 customers). Regular price stays in WIZ_SERVICES.
 PROMO = {"Klasično brijanje": "1.700 RSD", "Pasha VIP Facial Grooming Treatment": "6.000 RSD"}
 PROMO_NOTE = "Akcijska cena za prvih 100 mušterija."
+PROMO_BADGE = '<span class="promo-badge">Akcija</span>'
+def promo_note(cls):
+    return f'<span class="promo-note {cls}"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>{PROMO_NOTE}</span>'
 VIP_INCLUDES = "15 koraka: šišanje i brada, čišćenje i piling lica, ultrazvučni vakuum, para, maska za lice i nos, topli i hladni peškir, vosak za uši i nos, masaža lica i ramena, ulja i serumi, krema, aftershave, parfem i styling."
 
 def promo_price(name, price, old_cls):
@@ -252,7 +255,7 @@ def wizard():
     for cid, label, _sub in WIZ_CATS:
         opts = ""
         for name, dur, price in WIZ_SERVICES[cid]:
-            pr = f'{price}, akcija {PROMO[name]}' if name in PROMO else price
+            pr = f'AKCIJA {PROMO[name]} (redovno {price})' if name in PROMO else price
             sub = f'{dur} · {pr}' + (f'<span class="choice__incl">{VIP_INCLUDES}</span>' if cid == "vip" else "")
             opts += choice("usluge", name, sub, f' data-price="{price}" data-dur="{dur}" data-cat="{cid}"')
         groups += f'<div class="svc-group" data-cat="{cid}" hidden><p class="svc-group__title">{label}</p><div class="choices choices--svc">{opts}</div></div>'
@@ -363,11 +366,12 @@ PRICES_2 = [("Vosak za uši", "400 RSD", ""), ("Vosak za nos", "350 RSD", ""), (
             ("Topli peškir", "400 RSD", ""), ("Hladni peškir", "400 RSD", ""), ("Maska za nos", "300 RSD", "")]
 
 def price(name, val, desc="", i=0):
+    badge = note = ""
     if name in PROMO:
         val = promo_price(name, val, "price__old")
-        desc = (desc + " " if desc else "") + PROMO_NOTE
+        badge, note = PROMO_BADGE, promo_note("price__promo")
     d = f'<p class="small price__desc">{desc}</p>' if desc else ""
-    return f'<div class="price" data-reveal style="--d:{i*0.05:.2f}s"><div class="price__row"><h3 class="h4 price__name">{name}</h3><span class="price__rule"></span><span class="h4 price__val">{val}</span></div>{d}</div>'
+    return f'<div class="price" data-reveal style="--d:{i*0.05:.2f}s"><div class="price__row"><h3 class="h4 price__name">{name}{badge}</h3><span class="price__rule"></span><span class="h4 price__val">{val}</span></div>{d}{note}</div>'
 
 GALLERY = [("interior-1", "Crno-zlatne berberske stolice u salonu Paša Berber"), ("chair-closeup", "Berberska stolica sa zlatnim logom na naslonu"),
            ("interior-2", "Radna mesta sa lavaboima i ogledalima"), ("towel-2", "Crni peškir sa zlatnim vezenim logom Pasha"),
